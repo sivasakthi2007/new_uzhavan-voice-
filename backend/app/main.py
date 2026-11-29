@@ -1,0 +1,152 @@
+"""UZHAVAN360 Main FastAPI Application."""
+import logging
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, Request, Response
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from sqlalchemy import text
+
+from app.api import (
+    aggregation_ops_routes,
+    auth_routes,
+    buyer_portal_routes,
+    cases_experts_routes,
+    ecosystem_routes,
+    farmers_routes,
+    finance_ops_routes,
+    ivr_multichannel_routes,
+    jarvis_routes,
+    nlp_memory_routes,
+    p1_features_routes,
+    preorder_routes,
+    support_contacts_routes,
+    transporter_routes,
+)
+from app.core.config import get_settings
+from app.core.security import check_rate_limit
+from app.database.migrator import run_migrations
+from app.database.seed import (
+    seed_demo_data,
+    seed_ecosystem_roles,
+    seed_ivr_multichannel_demo,
+    seed_preorder_demo_data,
+    seed_supplemental_resources_and_harvests,
+    seed_support_contacts,
+)
+from app.database.session import SessionLocal, engine
+from app.services.knowledge.rag_service import KnowledgeService
+
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s [%(name)s] %(message)s")
+logger = logging.getLogger("uzhavan360")
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    settings = get_settings()
+    logger.info("Running UZHAVAN360 database migrations...")
+    run_migrations()
+
+    db = SessionLocal()
+    try:
+        kb_stats = KnowledgeService(db).ingest_verified_corpus(force_reindex=False)
+        logger.info("Verified knowledge corpus check: %s", kb_stats)
+        if settings.DEMO_DATA_AUTO_SEED:
+            seeded = seed_demo_data(db)
+            sup_seeded = seed_supplemental_resources_and_harvests(db)
+            pre_seeded = seed_preorder_demo_data(db)
+            role_seeded = seed_ecosystem_roles(db)
+            contacts_seeded = seed_support_contacts(db)
+            ivr_seeded = seed_ivr_multichannel_demo(db)
+            logger.info(
+                "Demo seed status: %s (resources/harvests=%s, preorders=%s, roles=%s, contacts=%s, ivr=%s)",
+                "seeded" if seeded else "already_present",
+                sup_seeded,
+                pre_seeded,
+                role_seeded,
+                contacts_seeded,
+                ivr_seeded,
+            )
+    finally:
+        db.close()
+    yield
+
+
+settings = get_settings()
+app = FastAPI(
+    title="UZHAVAN360 API",
+    description="Tamil-First, Voice-First Agricultural Intelligence & FPO Coordination Ecosystem",
+    version=settings.APP_VERSION,
+    lifespan=lifespan,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origins_list,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+@app.middleware("http")
+async def security_and_size_middleware(request: Request, call_next):
+    # Enforce max request body size
+    content_length = request.headers.get("content-length")
+    if content_length and int(content_length) > settings.MAX_REQUEST_BODY_BYTES:
+        return JSONResponse(status_code=413, content={"detail": "Request payload too large"})
+
+    # Apply lightweight rate limit check on API endpoints
+    if request.url.path.startswith("/api/"):
+        try:
+            check_rate_limit(request)
+        except Exception as exc:
+            if hasattr(exc, "status_code"):
+                return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})
+            raise
+
+    response: Response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    return response
+
+
+@app.get("/api/health")
+def health_check():
+    db_ok = False
+    try:
+        with engine.connect() as conn:
+            conn.execute(text("SELECT 1"))
+        db_ok = True
+    except Exception:
+        db_ok = False
+
+    return {
+        "status": "healthy" if db_ok else "degraded",
+        "app": settings.APP_NAME,
+        "version": settings.APP_VERSION,
+        "database": "connected" if db_ok else "disconnected",
+        "database_dialect": "sqlite" if settings.DATABASE_URL.startswith("sqlite") else "external_sql",
+        "nlp_provider": settings.NLP_PROVIDER,
+        "nlp_model": settings.NLP_MODEL,
+        "live_nlp_configured": settings.is_live_nlp_configured,
+        "asr_provider": settings.ASR_PROVIDER,
+        "tts_provider": settings.TTS_PROVIDER,
+    }
+
+
+app.include_router(auth_routes.router)
+app.include_router(farmers_routes.router)
+app.include_router(nlp_memory_routes.router)
+app.include_router(cases_experts_routes.router)
+app.include_router(ecosystem_routes.router)
+app.include_router(preorder_routes.router)
+app.include_router(aggregation_ops_routes.router)
+app.include_router(finance_ops_routes.router)
+app.include_router(transporter_routes.router)
+app.include_router(buyer_portal_routes.router)
+app.include_router(p1_features_routes.router)
+app.include_router(support_contacts_routes.router)
+app.include_router(jarvis_routes.router)
+app.include_router(ivr_multichannel_routes.router)

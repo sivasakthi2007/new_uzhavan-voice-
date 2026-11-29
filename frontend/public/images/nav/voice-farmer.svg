@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" fill="none">
+  <rect width="320" height="240" fill="#EDF3EA"/>
+  <!-- Soft morning horizon -->
+  <path d="M0 158 Q80 142 165 152 T320 146 L320 240 L0 240 Z" fill="#C7DEC0"/>
+  <path d="M0 182 Q120 170 210 178 T320 174 L320 240 L0 240 Z" fill="#2E6F40" opacity="0.22"/>
+  <!-- Field stalks silhouette -->
+  <g stroke="#2E6F40" stroke-width="2" stroke-linecap="round" opacity="0.5">
+    <path d="M24 210 Q28 184 22 164"/><path d="M36 210 Q38 182 43 162"/>
+    <path d="M274 208 Q270 182 276 162"/><path d="M288 210 Q290 180 284 160"/>
+  </g>
+  <!-- Calm soundwave arcs -->
+  <path d="M204 78 A28 28 0 0 1 204 128" stroke="#1B4D2B" stroke-width="3.5" stroke-linecap="round" opacity="0.5"/>
+  <path d="M218 66 A42 42 0 0 1 218 140" stroke="#2E6F40" stroke-width="3.5" stroke-linecap="round" opacity="0.35"/>
+  <!-- Farmer profile speaking into smartphone -->
+  <circle cx="122" cy="76" r="24" fill="#8C5A3C"/>
+  <!-- Traditional head cloth / towel on shoulder -->
+  <path d="M84 178 C84 136 100 112 124 112 C148 112 162 136 164 178 Z" fill="#F8FAF5" stroke="#D4E0D2" stroke-width="2"/>
+  <path d="M128 112 C136 124 138 148 134 176" stroke="#2E6F40" stroke-width="5" stroke-linecap="round"/>
+  <!-- Hair and ear -->
+  <path d="M98 76 C98 56 146 54 146 74 C140 62 110 62 98 76 Z" fill="#243028"/>
+  <!-- Raised arm holding phone near mouth -->
+  <path d="M148 142 L176 116" stroke="#8C5A3C" stroke-width="11" stroke-linecap="round"/>
+  <rect x="172" y="84" width="22" height="38" rx="4" fill="#17251D" stroke="#2E6F40" stroke-width="2"/>
+  <rect x="175" y="89" width="16" height="25" rx="2" fill="#E8F3E6"/>
+  <circle cx="183" cy="101" r="4" fill="#2E6F40"/>
+</svg>

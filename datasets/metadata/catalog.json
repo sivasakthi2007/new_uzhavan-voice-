@@ -1,0 +1,60 @@
+{
+  "catalog_version": "1.0.0",
+  "models": [
+    {
+      "id": "Qwen/Qwen3-8B",
+      "url": "https://huggingface.co/Qwen/Qwen3-8B",
+      "role": "core_nlp_engine",
+      "integration": "OpenAI-compatible endpoint via NLP_BASE_URL / NLP_MODEL / NLP_API_KEY",
+      "local_auto_download": false
+    },
+    {
+      "id": "lemuralabs/tamil-asr-qwen3",
+      "url": "https://huggingface.co/lemuralabs/tamil-asr-qwen3",
+      "role": "tamil_asr",
+      "integration": "Modular ASR provider via ASR_BASE_URL / ASR_API_KEY with browser Web Speech fallback",
+      "local_auto_download": false
+    },
+    {
+      "id": "sulabhkatiyar/indic-tiny-tts-tamil",
+      "url": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-tamil",
+      "role": "tamil_tts",
+      "integration": "Modular TTS provider via TTS_BASE_URL / TTS_API_KEY with browser speechSynthesis fallback",
+      "local_auto_download": false
+    }
+  ],
+  "datasets": [
+    {
+      "id": "SPRINGLab/IndicVoices-R_Tamil",
+      "url": "https://huggingface.co/datasets/SPRINGLab/IndicVoices-R_Tamil",
+      "modality": "audio+text",
+      "intended_use": "Tamil ASR WER evaluation across dialects",
+      "requires_license_check": true,
+      "downloaded": false
+    },
+    {
+      "id": "ai4bharat/IndicVoices",
+      "url": "https://huggingface.co/datasets/ai4bharat/IndicVoices",
+      "modality": "audio+text",
+      "intended_use": "Multilingual Indian speech benchmark reference",
+      "requires_license_check": true,
+      "downloaded": false
+    },
+    {
+      "id": "vicharanashala/ajrasakha-dataset-v1",
+      "url": "https://huggingface.co/datasets/vicharanashala/ajrasakha-dataset-v1",
+      "modality": "text",
+      "intended_use": "Farmer question phrasing analysis (never authoritative farmer advice)",
+      "requires_license_check": true,
+      "downloaded": false
+    },
+    {
+      "id": "sthanika-ai/Indic-KCC-Agri-Advisory-Benchmark",
+      "url": "https://huggingface.co/datasets/sthanika-ai/Indic-KCC-Agri-Advisory-Benchmark",
+      "modality": "text",
+      "intended_use": "Strictly held-out evaluation benchmark",
+      "requires_license_check": true,
+      "downloaded": false
+    }
+  ]
+}

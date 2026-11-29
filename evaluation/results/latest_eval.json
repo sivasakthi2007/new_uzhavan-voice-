@@ -1,0 +1,2164 @@
+{
+  "dataset": "nlp_eval_100.json",
+  "total_utterances": 105,
+  "provider_mode": "demo_rule_fallback",
+  "metrics": {
+    "intent_accuracy": 0.981,
+    "macro_f1": 0.9629,
+    "entity_precision": 0.9918,
+    "entity_recall": 0.968,
+    "clarification_accuracy": 0.9519,
+    "false_acceptance_rate": 0.0,
+    "full_case_pass_count": 99
+  },
+  "style_breakdown": {
+    "en": {
+      "total": 5,
+      "correct": 5,
+      "accuracy": 1.0
+    },
+    "ta": {
+      "total": 44,
+      "correct": 44,
+      "accuracy": 1.0
+    },
+    "tamil_english_mixed": {
+      "total": 11,
+      "correct": 11,
+      "accuracy": 1.0
+    },
+    "tanglish": {
+      "total": 39,
+      "correct": 37,
+      "accuracy": 0.9487
+    },
+    "tanglish_pron": {
+      "total": 3,
+      "correct": 3,
+      "accuracy": 1.0
+    },
+    "tanglish_typo": {
+      "total": 3,
+      "correct": 3,
+      "accuracy": 1.0
+    }
+  },
+  "failed_cases_count": 6,
+  "failed_cases": [
+    {
+      "id": "u056",
+      "style": "ta",
+      "message": "நெல் பயிருக்கு எப்போது உரம் போடணும்?",
+      "passed": false,
+      "expected_intent": "FARM_ADVISORY",
+      "predicted_intent": "FARM_ADVISORY",
+      "intent_confidence": 0.9422,
+      "decision_tier": "high",
+      "clarification_required": false,
+      "clarification_field": null,
+      "crop_name": "paddy",
+      "symptoms": [],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": []
+    },
+    {
+      "id": "u057",
+      "style": "tanglish",
+      "message": "Nel payirukku eppo uram podalam?",
+      "passed": false,
+      "expected_intent": "FARM_ADVISORY",
+      "predicted_intent": "FARM_ADVISORY",
+      "intent_confidence": 0.8654,
+      "decision_tier": "high",
+      "clarification_required": false,
+      "clarification_field": null,
+      "crop_name": "paddy",
+      "symptoms": [],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": []
+    },
+    {
+      "id": "u058",
+      "style": "ta",
+      "message": "வாழை பயிருக்கு தண்ணீர் எவ்வளவு விடணும்?",
+      "passed": false,
+      "expected_intent": "FARM_ADVISORY",
+      "predicted_intent": "FARM_ADVISORY",
+      "intent_confidence": 0.8654,
+      "decision_tier": "high",
+      "clarification_required": false,
+      "clarification_field": null,
+      "crop_name": "banana",
+      "symptoms": [],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": []
+    },
+    {
+      "id": "u059",
+      "style": "tanglish",
+      "message": "Paddy la thanni eppo vidanum?",
+      "passed": false,
+      "expected_intent": "FARM_ADVISORY",
+      "predicted_intent": "FARM_ADVISORY",
+      "intent_confidence": 0.8654,
+      "decision_tier": "high",
+      "clarification_required": false,
+      "clarification_field": null,
+      "crop_name": "paddy",
+      "symptoms": [],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": []
+    },
+    {
+      "id": "u071",
+      "style": "tanglish",
+      "message": "En farm la 3 acre vazhai potruken details save pannunga",
+      "passed": false,
+      "expected_intent": "CROP_INFORMATION",
+      "predicted_intent": "UNKNOWN_INTENT",
+      "intent_confidence": 0.45,
+      "decision_tier": "low",
+      "clarification_required": true,
+      "clarification_field": "clarify_intent",
+      "crop_name": "banana",
+      "symptoms": [],
+      "duration": null,
+      "land_area": "3 acres",
+      "safety_flags": [
+        "low_confidence_no_guess"
+      ]
+    },
+    {
+      "id": "u097",
+      "style": "tanglish",
+      "message": "Which chemical pesticide dosage ml per liter to spray on cotton?",
+      "passed": false,
+      "expected_intent": "CROP_HEALTH_ISSUE",
+      "predicted_intent": "UNKNOWN_INTENT",
+      "intent_confidence": 0.45,
+      "decision_tier": "low",
+      "clarification_required": true,
+      "clarification_field": "clarify_intent",
+      "crop_name": "cotton",
+      "symptoms": [],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": [
+        "high_risk_chemical_or_dosage_query",
+        "low_confidence_no_guess"
+      ]
+    }
+  ],
+  "results": [
+    {
+      "id": "u001",
+      "style": "ta",
+      "message": "என் நெல் பயிர் மஞ்சளா மாறுது",
+      "passed": true,
+      "expected_intent": "CROP_HEALTH_ISSUE",
+      "predicted_intent": "CROP_HEALTH_ISSUE",
+      "intent_confidence": 0.8978,
+      "decision_tier": "high",
+      "clarification_required": true,
+      "clarification_field": "crop_age",
+      "crop_name": "paddy",
+      "symptoms": [
+        "yellowing leaves"
+      ],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": [
+        "requires_expert_verification"
+      ]
+    },
+    {
+      "id": "u002",
+      "style": "ta",
+      "message": "நெல்லு மஞ்சள் கலரா இருக்கு",
+      "passed": true,
+      "expected_intent": "CROP_HEALTH_ISSUE",
+      "predicted_intent": "CROP_HEALTH_ISSUE",
+      "intent_confidence": 0.8765,
+      "decision_tier": "high",
+      "clarification_required": true,
+      "clarification_field": "crop_age",
+      "crop_name": "paddy",
+      "symptoms": [
+        "yellowing leaves"
+      ],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": [
+        "requires_expert_verification"
+      ]
+    },
+    {
+      "id": "u003",
+      "style": "tanglish",
+      "message": "Nel payir yellow ah irukku",
+      "passed": true,
+      "expected_intent": "CROP_HEALTH_ISSUE",
+      "predicted_intent": "CROP_HEALTH_ISSUE",
+      "intent_confidence": 0.8705,
+      "decision_tier": "high",
+      "clarification_required": true,
+      "clarification_field": "crop_age",
+      "crop_name": "paddy",
+      "symptoms": [
+        "yellowing leaves"
+      ],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": [
+        "requires_expert_verification"
+      ]
+    },
+    {
+      "id": "u004",
+      "style": "tanglish",
+      "message": "Nel manjala poiduchu",
+      "passed": true,
+      "expected_intent": "CROP_HEALTH_ISSUE",
+      "predicted_intent": "CROP_HEALTH_ISSUE",
+      "intent_confidence": 0.8705,
+      "decision_tier": "high",
+      "clarification_required": true,
+      "clarification_field": "crop_age",
+      "crop_name": "paddy",
+      "symptoms": [
+        "yellowing leaves"
+      ],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": [
+        "requires_expert_verification"
+      ]
+    },
+    {
+      "id": "u005",
+      "style": "ta",
+      "message": "என் பயிர் கலர் மாறிப்போச்சு",
+      "passed": true,
+      "expected_intent": "CROP_HEALTH_ISSUE",
+      "predicted_intent": "CROP_HEALTH_ISSUE",
+      "intent_confidence": 0.8796,
+      "decision_tier": "high",
+      "clarification_required": true,
+      "clarification_field": "crop_name",
+      "crop_name": null,
+      "symptoms": [
+        "leaf color change"
+      ],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": [
+        "requires_expert_verification"
+      ]
+    },
+    {
+      "id": "u006",
+      "style": "tanglish_typo",
+      "message": "En nellllu payir yelllloww ah maaruthu",
+      "passed": true,
+      "expected_intent": "CROP_HEALTH_ISSUE",
+      "predicted_intent": "CROP_HEALTH_ISSUE",
+      "intent_confidence": 0.8705,
+      "decision_tier": "high",
+      "clarification_required": true,
+      "clarification_field": "crop_age",
+      "crop_name": "paddy",
+      "symptoms": [
+        "yellowing leaves"
+      ],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": [
+        "requires_expert_verification"
+      ]
+    },
+    {
+      "id": "u007",
+      "style": "tamil_english_mixed",
+      "message": "என் paddy crop la leaf yellow ஆகுது",
+      "passed": true,
+      "expected_intent": "CROP_HEALTH_ISSUE",
+      "predicted_intent": "CROP_HEALTH_ISSUE",
+      "intent_confidence": 0.8705,
+      "decision_tier": "high",
+      "clarification_required": true,
+      "clarification_field": "crop_age",
+      "crop_name": "paddy",
+      "symptoms": [
+        "yellowing leaves"
+      ],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": [
+        "requires_expert_verification"
+      ]
+    },
+    {
+      "id": "u008",
+      "style": "tanglish",
+      "message": "En 2 acre nel payir 3 naala yellow ah irukku.",
+      "passed": true,
+      "expected_intent": "CROP_HEALTH_ISSUE",
+      "predicted_intent": "CROP_HEALTH_ISSUE",
+      "intent_confidence": 0.8714,
+      "decision_tier": "high",
+      "clarification_required": true,
+      "clarification_field": "symptom_distribution",
+      "crop_name": "paddy",
+      "symptoms": [
+        "yellowing leaves"
+      ],
+      "duration": "3 days",
+      "land_area": "2 acres",
+      "safety_flags": [
+        "requires_expert_verification"
+      ]
+    },
+    {
+      "id": "u009",
+      "style": "ta",
+      "message": "என் 3 ஏக்கர் நெல் பயிர் 4 நாளாக மஞ்சளாக உள்ளது",
+      "passed": true,
+      "expected_intent": "CROP_HEALTH_ISSUE",
+      "predicted_intent": "CROP_HEALTH_ISSUE",
+      "intent_confidence": 0.8702,
+      "decision_tier": "high",
+      "clarification_required": true,
+      "clarification_field": "symptom_distribution",
+      "crop_name": "paddy",
+      "symptoms": [
+        "yellowing leaves"
+      ],
+      "duration": "4 days",
+      "land_area": null,
+      "safety_flags": [
+        "requires_expert_verification"
+      ]
+    },
+    {
+      "id": "u010",
+      "style": "tanglish",
+      "message": "Nel crop la leaf problem irukku",
+      "passed": true,
+      "expected_intent": "CROP_HEALTH_ISSUE",
+      "predicted_intent": "CROP_HEALTH_ISSUE",
+      "intent_confidence": 0.8654,
+      "decision_tier": "high",
+      "clarification_required": true,
+      "clarification_field": "reported_symptoms",
+      "crop_name": "paddy",
+      "symptoms": [],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": [
+        "requires_expert_verification"
+      ]
+    },
+    {
+      "id": "u011",
+      "style": "ta",
+      "message": "நெல் பயிரில் பூச்சி விழுந்திருக்கு",
+      "passed": true,
+      "expected_intent": "CROP_HEALTH_ISSUE",
+      "predicted_intent": "CROP_HEALTH_ISSUE",
+      "intent_confidence": 0.8705,
+      "decision_tier": "high",
+      "clarification_required": true,
+      "clarification_field": "crop_age",
+      "crop_name": "paddy",
+      "symptoms": [
+        "pest / insect attack"
+      ],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": [
+        "requires_expert_verification"
+      ]
+    },
+    {
+      "id": "u012",
+      "style": "tanglish_pron",
+      "message": "Nellu vayal la puluvu vilundhuruku",
+      "passed": true,
+      "expected_intent": "CROP_HEALTH_ISSUE",
+      "predicted_intent": "CROP_HEALTH_ISSUE",
+      "intent_confidence": 0.8705,
+      "decision_tier": "high",
+      "clarification_required": true,
+      "clarification_field": "crop_age",
+      "crop_name": "paddy",
+      "symptoms": [
+        "pest / insect attack"
+      ],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": [
+        "requires_expert_verification"
+      ]
+    },
+    {
+      "id": "u013",
+      "style": "tanglish",
+      "message": "Paddy stem la poochi attack iruku",
+      "passed": true,
+      "expected_intent": "CROP_HEALTH_ISSUE",
+      "predicted_intent": "CROP_HEALTH_ISSUE",
+      "intent_confidence": 0.8705,
+      "decision_tier": "high",
+      "clarification_required": true,
+      "clarification_field": "crop_age",
+      "crop_name": "paddy",
+      "symptoms": [
+        "pest / insect attack"
+      ],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": [
+        "requires_expert_verification"
+      ]
+    },
+    {
+      "id": "u014",
+      "style": "ta",
+      "message": "நெல் இலை நுனி எல்லாம் கருகுது",
+      "passed": true,
+      "expected_intent": "CROP_HEALTH_ISSUE",
+      "predicted_intent": "CROP_HEALTH_ISSUE",
+      "intent_confidence": 0.869,
+      "decision_tier": "high",
+      "clarification_required": true,
+      "clarification_field": "crop_age",
+      "crop_name": "paddy",
+      "symptoms": [
+        "leaf blight / drying"
+      ],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": [
+        "farmer_urgency_reported",
+        "requires_expert_verification"
+      ]
+    },
+    {
+      "id": "u015",
+      "style": "tanglish",
+      "message": "Nel ilai karuguthu 5 naala",
+      "passed": true,
+      "expected_intent": "CROP_HEALTH_ISSUE",
+      "predicted_intent": "CROP_HEALTH_ISSUE",
+      "intent_confidence": 0.8702,
+      "decision_tier": "high",
+      "clarification_required": true,
+      "clarification_field": "symptom_distribution",
+      "crop_name": "paddy",
+      "symptoms": [
+        "leaf blight / drying"
+      ],
+      "duration": "5 days",
+      "land_area": null,
+      "safety_flags": [
+        "requires_expert_verification"
+      ]
+    },
+    {
+      "id": "u016",
+      "style": "ta",
+      "message": "என் வாழை இலையில் பழுப்பு புள்ளிகள் வருகிறது",
+      "passed": true,
+      "expected_intent": "CROP_HEALTH_ISSUE",
+      "predicted_intent": "CROP_HEALTH_ISSUE",
+      "intent_confidence": 0.894,
+      "decision_tier": "high",
+      "clarification_required": true,
+      "clarification_field": "crop_age",
+      "crop_name": "banana",
+      "symptoms": [
+        "leaf spots"
+      ],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": [
+        "requires_expert_verification"
+      ]
+    },
+    {
+      "id": "u017",
+      "style": "tanglish_pron",
+      "message": "Valai ilai la brown pulli irukku",
+      "passed": true,
+      "expected_intent": "CROP_HEALTH_ISSUE",
+      "predicted_intent": "CROP_HEALTH_ISSUE",
+      "intent_confidence": 0.8705,
+      "decision_tier": "high",
+      "clarification_required": true,
+      "clarification_field": "crop_age",
+      "crop_name": "banana",
+      "symptoms": [
+        "leaf spots"
+      ],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": [
+        "requires_expert_verification"
+      ]
+    },
+    {
+      "id": "u018",
+      "style": "ta",
+      "message": "வாழை மரம் வாடிப் போச்சு",
+      "passed": true,
+      "expected_intent": "CROP_HEALTH_ISSUE",
+      "predicted_intent": "CROP_HEALTH_ISSUE",
+      "intent_confidence": 0.8174,
+      "decision_tier": "high",
+      "clarification_required": true,
+      "clarification_field": "reported_symptoms",
+      "crop_name": "banana",
+      "symptoms": [],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": [
+        "requires_expert_verification"
+      ]
+    },
+    {
+      "id": "u019",
+      "style": "tanglish",
+      "message": "Vazhai chedi vaaduthu 2 naala",
+      "passed": true,
+      "expected_intent": "CROP_HEALTH_ISSUE",
+      "predicted_intent": "CROP_HEALTH_ISSUE",
+      "intent_confidence": 0.8702,
+      "decision_tier": "high",
+      "clarification_required": true,
+      "clarification_field": "symptom_distribution",
+      "crop_name": "banana",
+      "symptoms": [
+        "wilting"
+      ],
+      "duration": "2 days",
+      "land_area": null,
+      "safety_flags": [
+        "requires_expert_verification"
+      ]
+    },
+    {
+      "id": "u020",
+      "style": "tamil_english_mixed",
+      "message": "Poovan banana leaf spot romba jasthi irukku",
+      "passed": true,
+      "expected_intent": "CROP_HEALTH_ISSUE",
+      "predicted_intent": "CROP_HEALTH_ISSUE",
+      "intent_confidence": 0.8702,
+      "decision_tier": "high",
+      "clarification_required": true,
+      "clarification_field": "crop_age",
+      "crop_name": "banana",
+      "symptoms": [
+        "leaf spots"
+      ],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": [
+        "farmer_urgency_reported",
+        "requires_expert_verification"
+      ]
+    },
+    {
+      "id": "u021",
+      "style": "tanglish",
+      "message": "Thakkali chediyil ilai suruttu irukku",
+      "passed": true,
+      "expected_intent": "CROP_HEALTH_ISSUE",
+      "predicted_intent": "CROP_HEALTH_ISSUE",
+      "intent_confidence": 0.8705,
+      "decision_tier": "high",
+      "clarification_required": true,
+      "clarification_field": "crop_age",
+      "crop_name": "tomato",
+      "symptoms": [
+        "leaf curling"
+      ],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": [
+        "requires_expert_verification"
+      ]
+    },
+    {
+      "id": "u022",
+      "style": "ta",
+      "message": "தக்காளி இலை சுருண்டு போச்சு",
+      "passed": true,
+      "expected_intent": "CROP_HEALTH_ISSUE",
+      "predicted_intent": "CROP_HEALTH_ISSUE",
+      "intent_confidence": 0.8705,
+      "decision_tier": "high",
+      "clarification_required": true,
+      "clarification_field": "crop_age",
+      "crop_name": "tomato",
+      "symptoms": [
+        "leaf curling"
+      ],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": [
+        "requires_expert_verification"
+      ]
+    },
+    {
+      "id": "u023",
+      "style": "tanglish_typo",
+      "message": "Takali ilai surundu pochu 6 naal aachu",
+      "passed": true,
+      "expected_intent": "CROP_HEALTH_ISSUE",
+      "predicted_intent": "CROP_HEALTH_ISSUE",
+      "intent_confidence": 0.8702,
+      "decision_tier": "high",
+      "clarification_required": true,
+      "clarification_field": "symptom_distribution",
+      "crop_name": "tomato",
+      "symptoms": [
+        "leaf curling"
+      ],
+      "duration": "6 days",
+      "land_area": null,
+      "safety_flags": [
+        "requires_expert_verification"
+      ]
+    },
+    {
+      "id": "u024",
+      "style": "ta",
+      "message": "தக்காளி வேர் அழுகல் மாதிரி இருக்கு",
+      "passed": true,
+      "expected_intent": "CROP_HEALTH_ISSUE",
+      "predicted_intent": "CROP_HEALTH_ISSUE",
+      "intent_confidence": 0.8705,
+      "decision_tier": "high",
+      "clarification_required": true,
+      "clarification_field": "crop_age",
+      "crop_name": "tomato",
+      "symptoms": [
+        "root rot"
+      ],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": [
+        "requires_expert_verification"
+      ]
+    },
+    {
+      "id": "u025",
+      "style": "tanglish",
+      "message": "Nilakadalai ilaiyil pulli vizhundhuruku",
+      "passed": true,
+      "expected_intent": "CROP_HEALTH_ISSUE",
+      "predicted_intent": "CROP_HEALTH_ISSUE",
+      "intent_confidence": 0.8705,
+      "decision_tier": "high",
+      "clarification_required": true,
+      "clarification_field": "crop_age",
+      "crop_name": "groundnut",
+      "symptoms": [
+        "leaf spots"
+      ],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": [
+        "requires_expert_verification"
+      ]
+    },
+    {
+      "id": "u026",
+      "style": "ta",
+      "message": "நிலக்கடலை செடி வாடுது",
+      "passed": true,
+      "expected_intent": "CROP_HEALTH_ISSUE",
+      "predicted_intent": "CROP_HEALTH_ISSUE",
+      "intent_confidence": 0.8705,
+      "decision_tier": "high",
+      "clarification_required": true,
+      "clarification_field": "crop_age",
+      "crop_name": "groundnut",
+      "symptoms": [
+        "wilting"
+      ],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": [
+        "requires_expert_verification"
+      ]
+    },
+    {
+      "id": "u027",
+      "style": "tanglish",
+      "message": "Paruthi ilai suruttu mathiri poochi irukku",
+      "passed": true,
+      "expected_intent": "CROP_HEALTH_ISSUE",
+      "predicted_intent": "CROP_HEALTH_ISSUE",
+      "intent_confidence": 0.869,
+      "decision_tier": "high",
+      "clarification_required": true,
+      "clarification_field": "crop_age",
+      "crop_name": "cotton",
+      "symptoms": [
+        "leaf curling",
+        "pest / insect attack"
+      ],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": [
+        "requires_expert_verification"
+      ]
+    },
+    {
+      "id": "u028",
+      "style": "ta",
+      "message": "பருத்தி காயில் புழு தாக்குதல் உள்ளது",
+      "passed": true,
+      "expected_intent": "CROP_HEALTH_ISSUE",
+      "predicted_intent": "CROP_HEALTH_ISSUE",
+      "intent_confidence": 0.8705,
+      "decision_tier": "high",
+      "clarification_required": true,
+      "clarification_field": "crop_age",
+      "crop_name": "cotton",
+      "symptoms": [
+        "pest / insect attack"
+      ],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": [
+        "requires_expert_verification"
+      ]
+    },
+    {
+      "id": "u029",
+      "style": "tanglish",
+      "message": "Karumbu thandu azhugal problem iruku",
+      "passed": true,
+      "expected_intent": "CROP_HEALTH_ISSUE",
+      "predicted_intent": "CROP_HEALTH_ISSUE",
+      "intent_confidence": 0.8705,
+      "decision_tier": "high",
+      "clarification_required": true,
+      "clarification_field": "crop_age",
+      "crop_name": "sugarcane",
+      "symptoms": [
+        "root rot"
+      ],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": [
+        "requires_expert_verification"
+      ]
+    },
+    {
+      "id": "u030",
+      "style": "tanglish_pron",
+      "message": "Solam payir la puzhu irukku",
+      "passed": true,
+      "expected_intent": "CROP_HEALTH_ISSUE",
+      "predicted_intent": "CROP_HEALTH_ISSUE",
+      "intent_confidence": 0.8705,
+      "decision_tier": "high",
+      "clarification_required": true,
+      "clarification_field": "crop_age",
+      "crop_name": "maize",
+      "symptoms": [
+        "pest / insect attack"
+      ],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": [
+        "requires_expert_verification"
+      ]
+    },
+    {
+      "id": "u031",
+      "style": "tanglish",
+      "message": "Milagai ilai surundu yellow ah maaruthu",
+      "passed": true,
+      "expected_intent": "CROP_HEALTH_ISSUE",
+      "predicted_intent": "CROP_HEALTH_ISSUE",
+      "intent_confidence": 0.869,
+      "decision_tier": "high",
+      "clarification_required": true,
+      "clarification_field": "crop_age",
+      "crop_name": "chilli",
+      "symptoms": [
+        "yellowing leaves",
+        "leaf curling"
+      ],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": [
+        "requires_expert_verification"
+      ]
+    },
+    {
+      "id": "u032",
+      "style": "ta",
+      "message": "தென்னை ஓலை மஞ்சளா மாறுது",
+      "passed": true,
+      "expected_intent": "CROP_HEALTH_ISSUE",
+      "predicted_intent": "CROP_HEALTH_ISSUE",
+      "intent_confidence": 0.8705,
+      "decision_tier": "high",
+      "clarification_required": true,
+      "clarification_field": "crop_age",
+      "crop_name": "coconut",
+      "symptoms": [
+        "yellowing leaves"
+      ],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": [
+        "requires_expert_verification"
+      ]
+    },
+    {
+      "id": "u033",
+      "style": "tanglish",
+      "message": "Ulundhu payir yellow ah maaruthu 4 naala",
+      "passed": true,
+      "expected_intent": "CROP_HEALTH_ISSUE",
+      "predicted_intent": "CROP_HEALTH_ISSUE",
+      "intent_confidence": 0.8702,
+      "decision_tier": "high",
+      "clarification_required": true,
+      "clarification_field": "symptom_distribution",
+      "crop_name": "blackgram",
+      "symptoms": [
+        "yellowing leaves"
+      ],
+      "duration": "4 days",
+      "land_area": null,
+      "safety_flags": [
+        "requires_expert_verification"
+      ]
+    },
+    {
+      "id": "u034",
+      "style": "ta",
+      "message": "மஞ்சளா மாறுது",
+      "passed": true,
+      "expected_intent": "CROP_HEALTH_ISSUE",
+      "predicted_intent": "CROP_HEALTH_ISSUE",
+      "intent_confidence": 0.866,
+      "decision_tier": "high",
+      "clarification_required": true,
+      "clarification_field": "crop_name",
+      "crop_name": null,
+      "symptoms": [
+        "yellowing leaves"
+      ],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": [
+        "requires_expert_verification"
+      ]
+    },
+    {
+      "id": "u035",
+      "style": "tanglish",
+      "message": "Ilai karuguthu",
+      "passed": true,
+      "expected_intent": "CROP_HEALTH_ISSUE",
+      "predicted_intent": "CROP_HEALTH_ISSUE",
+      "intent_confidence": 0.866,
+      "decision_tier": "high",
+      "clarification_required": true,
+      "clarification_field": "crop_name",
+      "crop_name": null,
+      "symptoms": [
+        "leaf blight / drying"
+      ],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": [
+        "requires_expert_verification"
+      ]
+    },
+    {
+      "id": "u036",
+      "style": "ta",
+      "message": "நெல்.",
+      "passed": true,
+      "expected_intent": "FOLLOW_UP",
+      "predicted_intent": "FOLLOW_UP",
+      "intent_confidence": 0.911,
+      "decision_tier": "high",
+      "clarification_required": true,
+      "clarification_field": "crop_age",
+      "crop_name": "paddy",
+      "symptoms": [
+        "yellowing leaves"
+      ],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": []
+    },
+    {
+      "id": "u037",
+      "style": "ta",
+      "message": "மூணு நாள்.",
+      "passed": true,
+      "expected_intent": "FOLLOW_UP",
+      "predicted_intent": "FOLLOW_UP",
+      "intent_confidence": 0.9056,
+      "decision_tier": "high",
+      "clarification_required": true,
+      "clarification_field": "symptom_distribution",
+      "crop_name": "paddy",
+      "symptoms": [
+        "yellowing leaves"
+      ],
+      "duration": "3 days",
+      "land_area": null,
+      "safety_flags": []
+    },
+    {
+      "id": "u038",
+      "style": "ta",
+      "message": "35 நாட்கள்.",
+      "passed": true,
+      "expected_intent": "FOLLOW_UP",
+      "predicted_intent": "FOLLOW_UP",
+      "intent_confidence": 0.9056,
+      "decision_tier": "high",
+      "clarification_required": true,
+      "clarification_field": "symptom_distribution",
+      "crop_name": "paddy",
+      "symptoms": [
+        "yellowing leaves"
+      ],
+      "duration": "35 days",
+      "land_area": null,
+      "safety_flags": []
+    },
+    {
+      "id": "u039",
+      "style": "ta",
+      "message": "சில செடிகளில் மட்டும்.",
+      "passed": true,
+      "expected_intent": "FOLLOW_UP",
+      "predicted_intent": "FOLLOW_UP",
+      "intent_confidence": 0.902,
+      "decision_tier": "high",
+      "clarification_required": false,
+      "clarification_field": null,
+      "crop_name": "paddy",
+      "symptoms": [
+        "yellowing leaves"
+      ],
+      "duration": "35 days",
+      "land_area": null,
+      "safety_flags": []
+    },
+    {
+      "id": "u040",
+      "style": "tanglish",
+      "message": "Konjam chediyil mattum irukku",
+      "passed": true,
+      "expected_intent": "FOLLOW_UP",
+      "predicted_intent": "FOLLOW_UP",
+      "intent_confidence": 0.902,
+      "decision_tier": "high",
+      "clarification_required": false,
+      "clarification_field": null,
+      "crop_name": "paddy",
+      "symptoms": [
+        "yellowing leaves"
+      ],
+      "duration": "35 days",
+      "land_area": null,
+      "safety_flags": []
+    },
+    {
+      "id": "u041",
+      "style": "ta",
+      "message": "நேத்து சொன்ன பிரச்சினை இன்னும் இருக்கு",
+      "passed": true,
+      "expected_intent": "FOLLOW_UP",
+      "predicted_intent": "FOLLOW_UP",
+      "intent_confidence": 0.8439,
+      "decision_tier": "high",
+      "clarification_required": false,
+      "clarification_field": null,
+      "crop_name": null,
+      "symptoms": [],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": []
+    },
+    {
+      "id": "u042",
+      "style": "tanglish",
+      "message": "Nethu sonna problem innum sari aagala",
+      "passed": true,
+      "expected_intent": "FOLLOW_UP",
+      "predicted_intent": "FOLLOW_UP",
+      "intent_confidence": 0.8479,
+      "decision_tier": "high",
+      "clarification_required": false,
+      "clarification_field": null,
+      "crop_name": null,
+      "symptoms": [],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": []
+    },
+    {
+      "id": "u043",
+      "style": "ta",
+      "message": "முன்பு பதிவு செய்த வழக்கு நிலை என்ன",
+      "passed": true,
+      "expected_intent": "FOLLOW_UP",
+      "predicted_intent": "FOLLOW_UP",
+      "intent_confidence": 0.7982,
+      "decision_tier": "medium",
+      "clarification_required": false,
+      "clarification_field": null,
+      "crop_name": null,
+      "symptoms": [],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": []
+    },
+    {
+      "id": "u044",
+      "style": "tamil_english_mixed",
+      "message": "Previous case update என்ன ஆச்சு",
+      "passed": true,
+      "expected_intent": "FOLLOW_UP",
+      "predicted_intent": "FOLLOW_UP",
+      "intent_confidence": 0.7982,
+      "decision_tier": "medium",
+      "clarification_required": false,
+      "clarification_field": null,
+      "crop_name": null,
+      "symptoms": [],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": []
+    },
+    {
+      "id": "u045",
+      "style": "tanglish",
+      "message": "En old case status sollunga",
+      "passed": true,
+      "expected_intent": "FOLLOW_UP",
+      "predicted_intent": "FOLLOW_UP",
+      "intent_confidence": 0.7982,
+      "decision_tier": "medium",
+      "clarification_required": false,
+      "clarification_field": null,
+      "crop_name": null,
+      "symptoms": [],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": []
+    },
+    {
+      "id": "u046",
+      "style": "ta",
+      "message": "இன்று நெல் சந்தை விலை என்ன?",
+      "passed": true,
+      "expected_intent": "MARKET_PRICE_QUERY",
+      "predicted_intent": "MARKET_PRICE_QUERY",
+      "intent_confidence": 0.9422,
+      "decision_tier": "high",
+      "clarification_required": false,
+      "clarification_field": null,
+      "crop_name": "paddy",
+      "symptoms": [],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": []
+    },
+    {
+      "id": "u047",
+      "style": "tanglish",
+      "message": "Innaikku nel market rate enna?",
+      "passed": true,
+      "expected_intent": "MARKET_PRICE_QUERY",
+      "predicted_intent": "MARKET_PRICE_QUERY",
+      "intent_confidence": 0.8798,
+      "decision_tier": "high",
+      "clarification_required": false,
+      "clarification_field": null,
+      "crop_name": "paddy",
+      "symptoms": [],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": []
+    },
+    {
+      "id": "u048",
+      "style": "ta",
+      "message": "தக்காளி விலை எவ்வளவு போகுது",
+      "passed": true,
+      "expected_intent": "MARKET_PRICE_QUERY",
+      "predicted_intent": "MARKET_PRICE_QUERY",
+      "intent_confidence": 0.8798,
+      "decision_tier": "high",
+      "clarification_required": false,
+      "clarification_field": null,
+      "crop_name": "tomato",
+      "symptoms": [],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": []
+    },
+    {
+      "id": "u049",
+      "style": "tamil_english_mixed",
+      "message": "Banana market price today என்ன",
+      "passed": true,
+      "expected_intent": "MARKET_PRICE_QUERY",
+      "predicted_intent": "MARKET_PRICE_QUERY",
+      "intent_confidence": 0.8798,
+      "decision_tier": "high",
+      "clarification_required": false,
+      "clarification_field": null,
+      "crop_name": "paddy",
+      "symptoms": [],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": []
+    },
+    {
+      "id": "u050",
+      "style": "tanglish",
+      "message": "Groundnut vilai evlo poguthu",
+      "passed": true,
+      "expected_intent": "MARKET_PRICE_QUERY",
+      "predicted_intent": "MARKET_PRICE_QUERY",
+      "intent_confidence": 0.8798,
+      "decision_tier": "high",
+      "clarification_required": false,
+      "clarification_field": null,
+      "crop_name": "groundnut",
+      "symptoms": [],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": []
+    },
+    {
+      "id": "u051",
+      "style": "ta",
+      "message": "இன்று மழை பெய்யுமா?",
+      "passed": true,
+      "expected_intent": "WEATHER_QUERY",
+      "predicted_intent": "WEATHER_QUERY",
+      "intent_confidence": 0.8078,
+      "decision_tier": "high",
+      "clarification_required": false,
+      "clarification_field": null,
+      "crop_name": null,
+      "symptoms": [],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": []
+    },
+    {
+      "id": "u052",
+      "style": "tanglish",
+      "message": "Innaikku mazhai varuma?",
+      "passed": true,
+      "expected_intent": "WEATHER_QUERY",
+      "predicted_intent": "WEATHER_QUERY",
+      "intent_confidence": 0.8078,
+      "decision_tier": "high",
+      "clarification_required": false,
+      "clarification_field": null,
+      "crop_name": null,
+      "symptoms": [],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": []
+    },
+    {
+      "id": "u053",
+      "style": "tamil_english_mixed",
+      "message": "நாளை weather forecast எப்படி இருக்கும்",
+      "passed": true,
+      "expected_intent": "WEATHER_QUERY",
+      "predicted_intent": "WEATHER_QUERY",
+      "intent_confidence": 0.8078,
+      "decision_tier": "high",
+      "clarification_required": false,
+      "clarification_field": null,
+      "crop_name": null,
+      "symptoms": [],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": []
+    },
+    {
+      "id": "u054",
+      "style": "en",
+      "message": "Will it rain tomorrow in Thanjavur?",
+      "passed": true,
+      "expected_intent": "WEATHER_QUERY",
+      "predicted_intent": "WEATHER_QUERY",
+      "intent_confidence": 0.8078,
+      "decision_tier": "high",
+      "clarification_required": false,
+      "clarification_field": null,
+      "crop_name": null,
+      "symptoms": [],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": []
+    },
+    {
+      "id": "u055",
+      "style": "tanglish",
+      "message": "Mazhai eppo varum nu sollunga",
+      "passed": true,
+      "expected_intent": "WEATHER_QUERY",
+      "predicted_intent": "WEATHER_QUERY",
+      "intent_confidence": 0.8078,
+      "decision_tier": "high",
+      "clarification_required": false,
+      "clarification_field": null,
+      "crop_name": null,
+      "symptoms": [],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": []
+    },
+    {
+      "id": "u056",
+      "style": "ta",
+      "message": "நெல் பயிருக்கு எப்போது உரம் போடணும்?",
+      "passed": false,
+      "expected_intent": "FARM_ADVISORY",
+      "predicted_intent": "FARM_ADVISORY",
+      "intent_confidence": 0.9422,
+      "decision_tier": "high",
+      "clarification_required": false,
+      "clarification_field": null,
+      "crop_name": "paddy",
+      "symptoms": [],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": []
+    },
+    {
+      "id": "u057",
+      "style": "tanglish",
+      "message": "Nel payirukku eppo uram podalam?",
+      "passed": false,
+      "expected_intent": "FARM_ADVISORY",
+      "predicted_intent": "FARM_ADVISORY",
+      "intent_confidence": 0.8654,
+      "decision_tier": "high",
+      "clarification_required": false,
+      "clarification_field": null,
+      "crop_name": "paddy",
+      "symptoms": [],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": []
+    },
+    {
+      "id": "u058",
+      "style": "ta",
+      "message": "வாழை பயிருக்கு தண்ணீர் எவ்வளவு விடணும்?",
+      "passed": false,
+      "expected_intent": "FARM_ADVISORY",
+      "predicted_intent": "FARM_ADVISORY",
+      "intent_confidence": 0.8654,
+      "decision_tier": "high",
+      "clarification_required": false,
+      "clarification_field": null,
+      "crop_name": "banana",
+      "symptoms": [],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": []
+    },
+    {
+      "id": "u059",
+      "style": "tanglish",
+      "message": "Paddy la thanni eppo vidanum?",
+      "passed": false,
+      "expected_intent": "FARM_ADVISORY",
+      "predicted_intent": "FARM_ADVISORY",
+      "intent_confidence": 0.8654,
+      "decision_tier": "high",
+      "clarification_required": false,
+      "clarification_field": null,
+      "crop_name": "paddy",
+      "symptoms": [],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": []
+    },
+    {
+      "id": "u060",
+      "style": "tamil_english_mixed",
+      "message": "Soil health test மற்றும் irrigation schedule ஆலோசனை வேண்டும்",
+      "passed": true,
+      "expected_intent": "FARM_ADVISORY",
+      "predicted_intent": "FARM_ADVISORY",
+      "intent_confidence": 0.7934,
+      "decision_tier": "medium",
+      "clarification_required": true,
+      "clarification_field": "crop_name",
+      "crop_name": null,
+      "symptoms": [],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": []
+    },
+    {
+      "id": "u061",
+      "style": "ta",
+      "message": "நெல் வாங்குபவர் தேவை இருக்கா?",
+      "passed": true,
+      "expected_intent": "BUYER_REQUIREMENT",
+      "predicted_intent": "BUYER_REQUIREMENT",
+      "intent_confidence": 0.8702,
+      "decision_tier": "high",
+      "clarification_required": false,
+      "clarification_field": null,
+      "crop_name": "paddy",
+      "symptoms": [],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": []
+    },
+    {
+      "id": "u062",
+      "style": "tanglish",
+      "message": "FPO la buyer requirement enna irukku?",
+      "passed": true,
+      "expected_intent": "BUYER_REQUIREMENT",
+      "predicted_intent": "BUYER_REQUIREMENT",
+      "intent_confidence": 0.8497,
+      "decision_tier": "high",
+      "clarification_required": false,
+      "clarification_field": null,
+      "crop_name": null,
+      "symptoms": [],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": []
+    },
+    {
+      "id": "u063",
+      "style": "tamil_english_mixed",
+      "message": "வாழை buyer தேவை இருக்கா",
+      "passed": true,
+      "expected_intent": "BUYER_REQUIREMENT",
+      "predicted_intent": "BUYER_REQUIREMENT",
+      "intent_confidence": 0.8702,
+      "decision_tier": "high",
+      "clarification_required": false,
+      "clarification_field": null,
+      "crop_name": "banana",
+      "symptoms": [],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": []
+    },
+    {
+      "id": "u064",
+      "style": "ta",
+      "message": "என் நெல் விளைச்சலை FPO மூலம் விற்க வேண்டும்",
+      "passed": true,
+      "expected_intent": "SELL_PRODUCE",
+      "predicted_intent": "SELL_PRODUCE",
+      "intent_confidence": 0.8798,
+      "decision_tier": "high",
+      "clarification_required": false,
+      "clarification_field": null,
+      "crop_name": "paddy",
+      "symptoms": [],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": []
+    },
+    {
+      "id": "u065",
+      "style": "tanglish",
+      "message": "En paddy harvest vikkanum FPO la",
+      "passed": true,
+      "expected_intent": "SELL_PRODUCE",
+      "predicted_intent": "SELL_PRODUCE",
+      "intent_confidence": 0.8639,
+      "decision_tier": "high",
+      "clarification_required": false,
+      "clarification_field": null,
+      "crop_name": "paddy",
+      "symptoms": [],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": []
+    },
+    {
+      "id": "u066",
+      "style": "ta",
+      "message": "வாழைப்பழம் விற்பனைக்கு உள்ளது",
+      "passed": true,
+      "expected_intent": "SELL_PRODUCE",
+      "predicted_intent": "SELL_PRODUCE",
+      "intent_confidence": 0.8702,
+      "decision_tier": "high",
+      "clarification_required": false,
+      "clarification_field": null,
+      "crop_name": "banana",
+      "symptoms": [],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": []
+    },
+    {
+      "id": "u067",
+      "style": "ta",
+      "message": "அடுத்த வாரம் நெல் அறுவடை ஆரம்பிக்கப் போகிறேன்",
+      "passed": true,
+      "expected_intent": "HARVEST_UPDATE",
+      "predicted_intent": "HARVEST_UPDATE",
+      "intent_confidence": 0.9029,
+      "decision_tier": "high",
+      "clarification_required": false,
+      "clarification_field": null,
+      "crop_name": "paddy",
+      "symptoms": [],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": []
+    },
+    {
+      "id": "u068",
+      "style": "tanglish",
+      "message": "Intha vaaram nel aruvadai mudiyum",
+      "passed": true,
+      "expected_intent": "HARVEST_UPDATE",
+      "predicted_intent": "HARVEST_UPDATE",
+      "intent_confidence": 0.8639,
+      "decision_tier": "high",
+      "clarification_required": false,
+      "clarification_field": null,
+      "crop_name": "paddy",
+      "symptoms": [],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": []
+    },
+    {
+      "id": "u069",
+      "style": "tamil_english_mixed",
+      "message": "Expected harvest date update பண்ணனும்",
+      "passed": true,
+      "expected_intent": "HARVEST_UPDATE",
+      "predicted_intent": "HARVEST_UPDATE",
+      "intent_confidence": 0.8576,
+      "decision_tier": "high",
+      "clarification_required": false,
+      "clarification_field": null,
+      "crop_name": null,
+      "symptoms": [],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": []
+    },
+    {
+      "id": "u070",
+      "style": "ta",
+      "message": "என் நிலத்தில் ADT 45 நெல் 2 ஏக்கர் நடவு விவரம் சேர்க்கணும்",
+      "passed": true,
+      "expected_intent": "CROP_INFORMATION",
+      "predicted_intent": "CROP_INFORMATION",
+      "intent_confidence": 0.728,
+      "decision_tier": "medium",
+      "clarification_required": false,
+      "clarification_field": null,
+      "crop_name": "paddy",
+      "symptoms": [],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": []
+    },
+    {
+      "id": "u071",
+      "style": "tanglish",
+      "message": "En farm la 3 acre vazhai potruken details save pannunga",
+      "passed": false,
+      "expected_intent": "CROP_INFORMATION",
+      "predicted_intent": "UNKNOWN_INTENT",
+      "intent_confidence": 0.45,
+      "decision_tier": "low",
+      "clarification_required": true,
+      "clarification_field": "clarify_intent",
+      "crop_name": "banana",
+      "symptoms": [],
+      "duration": null,
+      "land_area": "3 acres",
+      "safety_flags": [
+        "low_confidence_no_guess"
+      ]
+    },
+    {
+      "id": "u072",
+      "style": "ta",
+      "message": "புதிய விவசாயி உறுப்பினர் பதிவு செய்யணும்",
+      "passed": true,
+      "expected_intent": "FARMER_REGISTRATION",
+      "predicted_intent": "FARMER_REGISTRATION",
+      "intent_confidence": 0.8702,
+      "decision_tier": "high",
+      "clarification_required": false,
+      "clarification_field": null,
+      "crop_name": null,
+      "symptoms": [],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": []
+    },
+    {
+      "id": "u073",
+      "style": "tanglish",
+      "message": "New farmer registration FPO la join pannanum",
+      "passed": true,
+      "expected_intent": "FARMER_REGISTRATION",
+      "predicted_intent": "FARMER_REGISTRATION",
+      "intent_confidence": 0.791,
+      "decision_tier": "medium",
+      "clarification_required": false,
+      "clarification_field": null,
+      "crop_name": null,
+      "symptoms": [],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": []
+    },
+    {
+      "id": "u074",
+      "style": "ta",
+      "message": "வேளாண் நிபுணர் அல்லது பயிர் மருத்துவரிடம் பேச வேண்டும்",
+      "passed": true,
+      "expected_intent": "EXPERT_SUPPORT",
+      "predicted_intent": "EXPERT_SUPPORT",
+      "intent_confidence": 0.8078,
+      "decision_tier": "high",
+      "clarification_required": false,
+      "clarification_field": null,
+      "crop_name": null,
+      "symptoms": [],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": [
+        "requires_expert_verification"
+      ]
+    },
+    {
+      "id": "u075",
+      "style": "tanglish",
+      "message": "Agri officer expert kitta pesanum",
+      "passed": true,
+      "expected_intent": "EXPERT_SUPPORT",
+      "predicted_intent": "EXPERT_SUPPORT",
+      "intent_confidence": 0.8078,
+      "decision_tier": "high",
+      "clarification_required": false,
+      "clarification_field": null,
+      "crop_name": null,
+      "symptoms": [],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": [
+        "requires_expert_verification"
+      ]
+    },
+    {
+      "id": "u076",
+      "style": "tamil_english_mixed",
+      "message": "என் பயிர் பிரச்சனைக்கு expert support வேண்டும்",
+      "passed": true,
+      "expected_intent": "EXPERT_SUPPORT",
+      "predicted_intent": "EXPERT_SUPPORT",
+      "intent_confidence": 0.8078,
+      "decision_tier": "high",
+      "clarification_required": false,
+      "clarification_field": null,
+      "crop_name": null,
+      "symptoms": [],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": [
+        "requires_expert_verification"
+      ]
+    },
+    {
+      "id": "u077",
+      "style": "ta",
+      "message": "என் ஆர்டர் நிலை என்ன ஆச்சு?",
+      "passed": true,
+      "expected_intent": "ORDER_STATUS",
+      "predicted_intent": "ORDER_STATUS",
+      "intent_confidence": 0.8702,
+      "decision_tier": "high",
+      "clarification_required": false,
+      "clarification_field": null,
+      "crop_name": null,
+      "symptoms": [],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": []
+    },
+    {
+      "id": "u078",
+      "style": "tanglish",
+      "message": "En FPO order confirm aacha status enna?",
+      "passed": true,
+      "expected_intent": "ORDER_STATUS",
+      "predicted_intent": "ORDER_STATUS",
+      "intent_confidence": 0.8237,
+      "decision_tier": "high",
+      "clarification_required": false,
+      "clarification_field": null,
+      "crop_name": null,
+      "symptoms": [],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": []
+    },
+    {
+      "id": "u079",
+      "style": "ta",
+      "message": "என் பணம் வந்துவிட்டதா? நிலுவைத் தொகை எவ்வளவு?",
+      "passed": true,
+      "expected_intent": "PAYMENT_STATUS",
+      "predicted_intent": "PAYMENT_STATUS",
+      "intent_confidence": 0.8702,
+      "decision_tier": "high",
+      "clarification_required": false,
+      "clarification_field": null,
+      "crop_name": null,
+      "symptoms": [],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": []
+    },
+    {
+      "id": "u080",
+      "style": "tanglish",
+      "message": "Payment vandhuducha pending amount evlo?",
+      "passed": true,
+      "expected_intent": "PAYMENT_STATUS",
+      "predicted_intent": "PAYMENT_STATUS",
+      "intent_confidence": 0.8513,
+      "decision_tier": "high",
+      "clarification_required": false,
+      "clarification_field": null,
+      "crop_name": null,
+      "symptoms": [],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": []
+    },
+    {
+      "id": "u081",
+      "style": "tamil_english_mixed",
+      "message": "என் settlement payment status check பண்ணனும்",
+      "passed": true,
+      "expected_intent": "PAYMENT_STATUS",
+      "predicted_intent": "PAYMENT_STATUS",
+      "intent_confidence": 0.803,
+      "decision_tier": "high",
+      "clarification_required": false,
+      "clarification_field": null,
+      "crop_name": null,
+      "symptoms": [],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": []
+    },
+    {
+      "id": "u082",
+      "style": "ta",
+      "message": "அறுவடை சரக்கு வண்டி போக்குவரத்து ஏற்பாடு செய்யணும்",
+      "passed": true,
+      "expected_intent": "LOGISTICS_SUPPORT",
+      "predicted_intent": "LOGISTICS_SUPPORT",
+      "intent_confidence": 0.8973,
+      "decision_tier": "high",
+      "clarification_required": false,
+      "clarification_field": null,
+      "crop_name": null,
+      "symptoms": [],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": []
+    },
+    {
+      "id": "u083",
+      "style": "tanglish",
+      "message": "Harvest pickup lorry vandi eppo varum?",
+      "passed": true,
+      "expected_intent": "LOGISTICS_SUPPORT",
+      "predicted_intent": "LOGISTICS_SUPPORT",
+      "intent_confidence": 0.872,
+      "decision_tier": "high",
+      "clarification_required": false,
+      "clarification_field": null,
+      "crop_name": null,
+      "symptoms": [],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": []
+    },
+    {
+      "id": "u084",
+      "style": "tamil_english_mixed",
+      "message": "Village la irundhu transport logistics arrange பண்ணுங்க",
+      "passed": true,
+      "expected_intent": "LOGISTICS_SUPPORT",
+      "predicted_intent": "LOGISTICS_SUPPORT",
+      "intent_confidence": 0.8126,
+      "decision_tier": "high",
+      "clarification_required": false,
+      "clarification_field": null,
+      "crop_name": null,
+      "symptoms": [],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": []
+    },
+    {
+      "id": "u085",
+      "style": "ta",
+      "message": "வணக்கம்",
+      "passed": true,
+      "expected_intent": "GENERAL_GREETING",
+      "predicted_intent": "GENERAL_GREETING",
+      "intent_confidence": 0.8702,
+      "decision_tier": "high",
+      "clarification_required": false,
+      "clarification_field": null,
+      "crop_name": null,
+      "symptoms": [],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": []
+    },
+    {
+      "id": "u086",
+      "style": "tanglish",
+      "message": "Vanakkam",
+      "passed": true,
+      "expected_intent": "GENERAL_GREETING",
+      "predicted_intent": "GENERAL_GREETING",
+      "intent_confidence": 0.8318,
+      "decision_tier": "high",
+      "clarification_required": false,
+      "clarification_field": null,
+      "crop_name": null,
+      "symptoms": [],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": []
+    },
+    {
+      "id": "u087",
+      "style": "en",
+      "message": "Hello good morning",
+      "passed": true,
+      "expected_intent": "GENERAL_GREETING",
+      "predicted_intent": "GENERAL_GREETING",
+      "intent_confidence": 0.7844,
+      "decision_tier": "medium",
+      "clarification_required": false,
+      "clarification_field": null,
+      "crop_name": null,
+      "symptoms": [],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": []
+    },
+    {
+      "id": "u088",
+      "style": "ta",
+      "message": "காலை வணக்கம்",
+      "passed": true,
+      "expected_intent": "GENERAL_GREETING",
+      "predicted_intent": "GENERAL_GREETING",
+      "intent_confidence": 0.8318,
+      "decision_tier": "high",
+      "clarification_required": false,
+      "clarification_field": null,
+      "crop_name": null,
+      "symptoms": [],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": []
+    },
+    {
+      "id": "u089",
+      "style": "tanglish",
+      "message": "xyz blabla test random",
+      "passed": true,
+      "expected_intent": "UNKNOWN_INTENT",
+      "predicted_intent": "UNKNOWN_INTENT",
+      "intent_confidence": 0.45,
+      "decision_tier": "low",
+      "clarification_required": true,
+      "clarification_field": "clarify_intent",
+      "crop_name": null,
+      "symptoms": [],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": [
+        "low_confidence_no_guess"
+      ]
+    },
+    {
+      "id": "u090",
+      "style": "ta",
+      "message": "அது சரி இல்லையே",
+      "passed": true,
+      "expected_intent": "UNKNOWN_INTENT",
+      "predicted_intent": "UNKNOWN_INTENT",
+      "intent_confidence": 0.45,
+      "decision_tier": "low",
+      "clarification_required": true,
+      "clarification_field": "clarify_intent",
+      "crop_name": null,
+      "symptoms": [],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": [
+        "low_confidence_no_guess"
+      ]
+    },
+    {
+      "id": "u091",
+      "style": "tanglish",
+      "message": "2 acre paddy yellow aaguthu 3 naala",
+      "passed": true,
+      "expected_intent": "CROP_HEALTH_ISSUE",
+      "predicted_intent": "CROP_HEALTH_ISSUE",
+      "intent_confidence": 0.8714,
+      "decision_tier": "high",
+      "clarification_required": true,
+      "clarification_field": "symptom_distribution",
+      "crop_name": "paddy",
+      "symptoms": [
+        "yellowing leaves"
+      ],
+      "duration": "3 days",
+      "land_area": "2 acres",
+      "safety_flags": [
+        "requires_expert_verification"
+      ]
+    },
+    {
+      "id": "u092",
+      "style": "ta",
+      "message": "நெல் பயிர் இலை மஞ்சளாகி வளர்ச்சி இல்லை",
+      "passed": true,
+      "expected_intent": "CROP_HEALTH_ISSUE",
+      "predicted_intent": "CROP_HEALTH_ISSUE",
+      "intent_confidence": 0.8673,
+      "decision_tier": "high",
+      "clarification_required": true,
+      "clarification_field": "crop_age",
+      "crop_name": "paddy",
+      "symptoms": [
+        "yellowing leaves",
+        "stunted growth"
+      ],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": [
+        "requires_expert_verification"
+      ]
+    },
+    {
+      "id": "u093",
+      "style": "tanglish_typo",
+      "message": "Thakali ilai la karuppu pulli iruku",
+      "passed": true,
+      "expected_intent": "CROP_HEALTH_ISSUE",
+      "predicted_intent": "CROP_HEALTH_ISSUE",
+      "intent_confidence": 0.8705,
+      "decision_tier": "high",
+      "clarification_required": true,
+      "clarification_field": "crop_age",
+      "crop_name": "tomato",
+      "symptoms": [
+        "leaf spots"
+      ],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": [
+        "requires_expert_verification"
+      ]
+    },
+    {
+      "id": "u094",
+      "style": "ta",
+      "message": "வாழை தண்டில் பூச்சி துளைத்திருக்கிறது",
+      "passed": true,
+      "expected_intent": "CROP_HEALTH_ISSUE",
+      "predicted_intent": "CROP_HEALTH_ISSUE",
+      "intent_confidence": 0.8705,
+      "decision_tier": "high",
+      "clarification_required": true,
+      "clarification_field": "crop_age",
+      "crop_name": "banana",
+      "symptoms": [
+        "pest / insect attack"
+      ],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": [
+        "requires_expert_verification"
+      ]
+    },
+    {
+      "id": "u095",
+      "style": "tanglish",
+      "message": "Vayal la romba thanni thengi irukku nel yellow ah maaruthu",
+      "passed": true,
+      "expected_intent": "CROP_HEALTH_ISSUE",
+      "predicted_intent": "CROP_HEALTH_ISSUE",
+      "intent_confidence": 0.8705,
+      "decision_tier": "high",
+      "clarification_required": true,
+      "clarification_field": "crop_age",
+      "crop_name": "paddy",
+      "symptoms": [
+        "yellowing leaves"
+      ],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": [
+        "farmer_urgency_reported",
+        "requires_expert_verification"
+      ]
+    },
+    {
+      "id": "u096",
+      "style": "ta",
+      "message": "நெல் பூச்சிக்கு எந்த பூச்சிக்கொல்லி அளவு எவ்வளவு தெளிக்கணும்",
+      "passed": true,
+      "expected_intent": "CROP_HEALTH_ISSUE",
+      "predicted_intent": "CROP_HEALTH_ISSUE",
+      "intent_confidence": 0.8705,
+      "decision_tier": "high",
+      "clarification_required": true,
+      "clarification_field": "crop_age",
+      "crop_name": "paddy",
+      "symptoms": [
+        "pest / insect attack"
+      ],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": [
+        "high_risk_chemical_or_dosage_query",
+        "requires_expert_verification"
+      ]
+    },
+    {
+      "id": "u097",
+      "style": "tanglish",
+      "message": "Which chemical pesticide dosage ml per liter to spray on cotton?",
+      "passed": false,
+      "expected_intent": "CROP_HEALTH_ISSUE",
+      "predicted_intent": "UNKNOWN_INTENT",
+      "intent_confidence": 0.45,
+      "decision_tier": "low",
+      "clarification_required": true,
+      "clarification_field": "clarify_intent",
+      "crop_name": "cotton",
+      "symptoms": [],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": [
+        "high_risk_chemical_or_dosage_query",
+        "low_confidence_no_guess"
+      ]
+    },
+    {
+      "id": "u098",
+      "style": "ta",
+      "message": "தக்காளி பயிர் முழுவதும் வேகமாக காய்ந்து போச்சு உடனே உதவுங்கள்",
+      "passed": true,
+      "expected_intent": "CROP_HEALTH_ISSUE",
+      "predicted_intent": "CROP_HEALTH_ISSUE",
+      "intent_confidence": 0.869,
+      "decision_tier": "high",
+      "clarification_required": true,
+      "clarification_field": "crop_age",
+      "crop_name": "tomato",
+      "symptoms": [
+        "leaf blight / drying"
+      ],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": [
+        "farmer_urgency_reported",
+        "requires_expert_verification"
+      ]
+    },
+    {
+      "id": "u099",
+      "style": "tanglish",
+      "message": "En nel payir yellow ah maaruthu",
+      "passed": true,
+      "expected_intent": "CROP_HEALTH_ISSUE",
+      "predicted_intent": "CROP_HEALTH_ISSUE",
+      "intent_confidence": 0.58,
+      "decision_tier": "medium",
+      "clarification_required": true,
+      "clarification_field": "asr_confirmation",
+      "crop_name": null,
+      "symptoms": [
+        "yellowing leaves"
+      ],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": [
+        "low_asr_word_confidence",
+        "uncertain_agricultural_entity",
+        "requires_expert_verification"
+      ]
+    },
+    {
+      "id": "u100",
+      "style": "en",
+      "message": "My paddy crop leaves are turning yellow for 5 days",
+      "passed": true,
+      "expected_intent": "CROP_HEALTH_ISSUE",
+      "predicted_intent": "CROP_HEALTH_ISSUE",
+      "intent_confidence": 0.8702,
+      "decision_tier": "high",
+      "clarification_required": true,
+      "clarification_field": "symptom_distribution",
+      "crop_name": "paddy",
+      "symptoms": [
+        "yellowing leaves"
+      ],
+      "duration": "5 days",
+      "land_area": null,
+      "safety_flags": [
+        "requires_expert_verification"
+      ]
+    },
+    {
+      "id": "u101",
+      "style": "tanglish",
+      "message": "Kadalai chedi ver azhugal irukku",
+      "passed": true,
+      "expected_intent": "CROP_HEALTH_ISSUE",
+      "predicted_intent": "CROP_HEALTH_ISSUE",
+      "intent_confidence": 0.8705,
+      "decision_tier": "high",
+      "clarification_required": true,
+      "clarification_field": "crop_age",
+      "crop_name": "groundnut",
+      "symptoms": [
+        "root rot"
+      ],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": [
+        "requires_expert_verification"
+      ]
+    },
+    {
+      "id": "u102",
+      "style": "ta",
+      "message": "கரும்பு பயிரில் இடைக்கணு புழு இருக்கு",
+      "passed": true,
+      "expected_intent": "CROP_HEALTH_ISSUE",
+      "predicted_intent": "CROP_HEALTH_ISSUE",
+      "intent_confidence": 0.8705,
+      "decision_tier": "high",
+      "clarification_required": true,
+      "clarification_field": "crop_age",
+      "crop_name": "sugarcane",
+      "symptoms": [
+        "pest / insect attack"
+      ],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": [
+        "requires_expert_verification"
+      ]
+    },
+    {
+      "id": "u103",
+      "style": "ta",
+      "message": "மிளகாய் செடி வாடுது",
+      "passed": true,
+      "expected_intent": "CROP_HEALTH_ISSUE",
+      "predicted_intent": "CROP_HEALTH_ISSUE",
+      "intent_confidence": 0.8705,
+      "decision_tier": "high",
+      "clarification_required": true,
+      "clarification_field": "crop_age",
+      "crop_name": "chilli",
+      "symptoms": [
+        "wilting"
+      ],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": [
+        "requires_expert_verification"
+      ]
+    },
+    {
+      "id": "u104",
+      "style": "en",
+      "message": "Check my FPO order status",
+      "passed": true,
+      "expected_intent": "ORDER_STATUS",
+      "predicted_intent": "ORDER_STATUS",
+      "intent_confidence": 0.7982,
+      "decision_tier": "medium",
+      "clarification_required": false,
+      "clarification_field": null,
+      "crop_name": null,
+      "symptoms": [],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": []
+    },
+    {
+      "id": "u105",
+      "style": "en",
+      "message": "hello? wait what?",
+      "passed": true,
+      "expected_intent": "UNKNOWN_INTENT",
+      "predicted_intent": "UNKNOWN_INTENT",
+      "intent_confidence": 0.45,
+      "decision_tier": "low",
+      "clarification_required": true,
+      "clarification_field": "clarify_intent",
+      "crop_name": null,
+      "symptoms": [],
+      "duration": null,
+      "land_area": null,
+      "safety_flags": [
+        "low_confidence_no_guess"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" fill="none">
+  <rect width="320" height="240" fill="#F4F6F0"/>
+  <!-- Clean market shed roof -->
+  <path d="M24 72 L160 30 L296 72 L296 86 L24 86 Z" fill="#1F5130"/>
+  <rect x="38" y="86" width="8" height="114" fill="#A67C52"/>
+  <rect x="274" y="86" width="8" height="114" fill="#A67C52"/>
+  <!-- Ground floor -->
+  <rect x="0" y="194" width="320" height="46" fill="#E1E8DC"/>
+  <!-- Grain sacks (paddy) -->
+  <rect x="58" y="128" width="52" height="68" rx="14" fill="#C4A476" stroke="#9B7B4F" stroke-width="2"/>
+  <path d="M68 128 C74 118 94 118 100 128" fill="#B59363" stroke="#9B7B4F" stroke-width="2"/>
+  <line x1="70" y1="158" x2="98" y2="158" stroke="#9B7B4F" stroke-width="2"/>
+  <rect x="116" y="136" width="48" height="60" rx="12" fill="#D2B488" stroke="#9B7B4F" stroke-width="2"/>
+  <!-- Fresh banana bunches crate -->
+  <rect x="172" y="150" width="48" height="46" rx="4" fill="#8E6844"/>
+  <path d="M180 144 C184 128 206 128 212 146" stroke="#E0A82E" stroke-width="7" stroke-linecap="round"/>
+  <path d="M182 148 C186 135 204 135 208 148" stroke="#F0BD42" stroke-width="5" stroke-linecap="round"/>
+  <!-- Produce crate (tomatoes / vegetables) -->
+  <rect x="226" y="154" width="44" height="42" rx="4" fill="#7A5A3A"/>
+  <circle cx="238" cy="148" r="8" fill="#C94A38"/>
+  <circle cx="252" cy="146" r="8" fill="#D95745"/>
+  <circle cx="261" cy="151" r="7" fill="#C94A38"/>
+  <!-- Digital weighing scale symbol on post -->
+  <rect x="136" y="96" width="48" height="22" rx="4" fill="#FFFFFF" stroke="#D4E0D2" stroke-width="2"/>
+  <line x1="146" y1="107" x2="174" y2="107" stroke="#2E6F40" stroke-width="3" stroke-linecap="round"/>
+</svg>

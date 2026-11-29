@@ -1,0 +1,72 @@
+[
+  {
+    "id": "eval_01",
+    "message": "என் நெல் பயிர் மஞ்சளாக மாறுகிறது.",
+    "expected_language": "ta",
+    "expected_intent": "crop_problem",
+    "expected_crop": "paddy",
+    "expected_symptoms": ["yellowing leaves"],
+    "expected_next_action": "ask_clarification",
+    "expected_clarification_field": "crop_age"
+  },
+  {
+    "id": "eval_02",
+    "message": "என் நெல் பயிர் மஞ்சளா மாறுது.",
+    "expected_language": "ta",
+    "expected_intent": "crop_problem",
+    "expected_crop": "paddy",
+    "expected_symptoms": ["yellowing leaves"],
+    "expected_next_action": "ask_clarification"
+  },
+  {
+    "id": "eval_03",
+    "message": "En nel payir yellow ah maaruthu.",
+    "expected_language": "tanglish",
+    "expected_intent": "crop_problem",
+    "expected_crop": "paddy",
+    "expected_symptoms": ["yellowing leaves"],
+    "expected_next_action": "ask_clarification",
+    "expected_clarification_field": "crop_age"
+  },
+  {
+    "id": "eval_04",
+    "message": "Nel crop la leaf problem irukku.",
+    "expected_language": "tanglish",
+    "expected_intent": "crop_problem",
+    "expected_crop": "paddy",
+    "expected_next_action": "ask_clarification"
+  },
+  {
+    "id": "eval_05",
+    "message": "35 நாட்கள்.",
+    "expected_field": "crop_age",
+    "known_entities": {"crop_name": "paddy", "reported_symptoms": ["yellowing leaves"]},
+    "questions_asked": ["crop_age"],
+    "expected_intent": "follow_up",
+    "expected_crop_age": "35 days",
+    "expected_clarification_field": "symptom_distribution"
+  },
+  {
+    "id": "eval_06",
+    "message": "சில செடிகளில் மட்டும்.",
+    "expected_field": "symptom_distribution",
+    "known_entities": {"crop_name": "paddy", "reported_symptoms": ["yellowing leaves"], "crop_age": "35 days"},
+    "questions_asked": ["crop_age", "symptom_distribution"],
+    "expected_intent": "follow_up",
+    "expected_next_action": "provide_guidance"
+  },
+  {
+    "id": "eval_07",
+    "message": "என் வாழை இலையில் பழுப்பு புள்ளிகள் வருகிறது.",
+    "expected_language": "ta",
+    "expected_intent": "disease_symptoms",
+    "expected_crop": "banana"
+  },
+  {
+    "id": "eval_08",
+    "message": "Thakkali chediyil ilai suruttu irukku.",
+    "expected_language": "tanglish",
+    "expected_intent": "disease_symptoms",
+    "expected_crop": "tomato"
+  }
+]

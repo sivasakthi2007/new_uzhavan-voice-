@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" fill="none">
+  <rect width="320" height="240" fill="#EDF3EA"/>
+  <!-- Paddy field backdrop -->
+  <path d="M0 164 Q160 148 320 160 L320 240 L0 240 Z" fill="#C5DEC0"/>
+  <path d="M0 186 Q160 176 320 186 L320 240 L0 240 Z" fill="#2E6F40" opacity="0.22"/>
+  <!-- Farmer on left -->
+  <circle cx="104" cy="82" r="21" fill="#8C5A3C"/>
+  <path d="M72 184 C72 140 84 114 104 114 C124 114 136 140 138 184 Z" fill="#FFFFFF" stroke="#D4E0D2" stroke-width="2"/>
+  <path d="M108 114 C115 128 116 150 112 178" stroke="#2E6F40" stroke-width="4" stroke-linecap="round"/>
+  <!-- Agronomist / expert with clipboard on right -->
+  <circle cx="208" cy="78" r="21" fill="#A57254"/>
+  <path d="M174 184 C174 138 188 112 208 112 C228 112 242 138 242 184 Z" fill="#1F5130"/>
+  <!-- Inspection tablet/clipboard between them -->
+  <rect x="140" y="114" width="38" height="48" rx="4" fill="#FFFFFF" stroke="#1F5130" stroke-width="2.5"/>
+  <path d="M150 132 L156 138 L168 125" stroke="#2E6F40" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Healthy paddy leaf specimen being inspected -->
+  <path d="M132 146 Q142 118 158 106 Q152 130 136 148 Z" fill="#3B874F"/>
+</svg>

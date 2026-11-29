@@ -1,0 +1,66 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html, body {
+    font-family: 'Inter', 'Noto Sans Tamil', system-ui, -apple-system, sans-serif;
+    background-color: #F8FAF5;
+    color: #17251D;
+    line-height: 1.55;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :lang(ta), .font-tamil {
+    font-family: 'Noto Sans Tamil', 'Inter', system-ui, sans-serif;
+    line-height: 1.65;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-uzhavan-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-uzhavan-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-uzhavan-primary/40 disabled:cursor-not-allowed disabled:opacity-55 min-h-[48px] sm:min-h-[42px];
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-uzhavan-border bg-white px-4 py-2.5 text-sm font-semibold text-uzhavan-text transition-colors duration-150 hover:bg-uzhavan-surface-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-uzhavan-primary/25 disabled:cursor-not-allowed disabled:opacity-55 min-h-[48px] sm:min-h-[42px];
+  }
+
+  .btn-subtle-accent {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-uzhavan-primary-container px-4 py-2.5 text-sm font-semibold text-uzhavan-on-primary-container transition-colors duration-150 hover:bg-uzhavan-leaf-soft disabled:cursor-not-allowed disabled:opacity-55 min-h-[48px] sm:min-h-[42px];
+  }
+
+  .card {
+    @apply rounded-xl border border-uzhavan-border bg-white p-4 sm:p-5;
+  }
+
+  .card-tonal {
+    @apply rounded-xl bg-uzhavan-surface-low p-4;
+  }
+
+  .input-field {
+    @apply w-full min-w-0 rounded-lg border border-uzhavan-border bg-uzhavan-bg px-3.5 py-2.5 text-sm text-uzhavan-text placeholder:text-uzhavan-muted focus:border-uzhavan-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-uzhavan-primary/15 min-h-[46px] sm:min-h-[42px];
+  }
+
+  .mono-id {
+    @apply font-mono text-[13px] font-medium tabular-nums;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
