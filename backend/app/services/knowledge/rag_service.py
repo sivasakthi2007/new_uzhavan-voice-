@@ -9,12 +9,14 @@ from typing import Any, Dict, List, Optional
 import numpy as np
 from sqlalchemy.orm import Session
 
-from app.core.config import ROOT_DIR
+from app.core.config import BACKEND_DIR, ROOT_DIR
 from app.models.entities import KnowledgeChunk, KnowledgeDocument
 from app.schemas.domain import KnowledgeCitation
 
 
-KNOWLEDGE_FILE = ROOT_DIR / "knowledge_base" / "documents" / "tnau_icar_verified.json"
+_ROOT_KNOWLEDGE_FILE = ROOT_DIR / "knowledge_base" / "documents" / "tnau_icar_verified.json"
+_BACKEND_KNOWLEDGE_FILE = BACKEND_DIR / "data" / "tnau_icar_verified.json"
+KNOWLEDGE_FILE = _ROOT_KNOWLEDGE_FILE if _ROOT_KNOWLEDGE_FILE.exists() else _BACKEND_KNOWLEDGE_FILE
 EMBEDDING_DIM = 128
 
 # Bilingual domain synonym expansion so Tamil/Tanglish queries match verified English/Tamil docs cleanly

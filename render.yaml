@@ -6,8 +6,8 @@ services:
     name: uzhavan360-api
     runtime: docker
     repo: https://github.com/sivasakthi2007/new_uzhavan-voice-.git
-    region: singapore      # closest to India
-    plan: starter          # $7/mo — required for persistent disk
+    region: singapore # closest to India
+    plan: free # Free tier — uses external Supabase PostgreSQL (no paid disk)
     branch: main
     dockerfilePath: backend/Dockerfile
     dockerContext: backend
@@ -18,24 +18,26 @@ services:
       - key: DEBUG
         value: "false"
       - key: SECRET_KEY
-        generateValue: true   # Render auto-generates a secure random value
+        generateValue: true # Render auto-generates a secure random value
       - key: DATABASE_URL
-        value: "sqlite:////app/data/uzhavan360.db"
+        sync: false # set manually in Render dashboard (Supabase PostgreSQL Session Pooler URI)
       - key: DEMO_AUTH_ENABLED
-        value: "true"
-      - key: DEMO_DATA_AUTO_SEED
-        value: "true"
-      - key: CORS_ORIGINS
-        value: "https://uzhavan360-connect.vercel.app,https://uzhavan360.vercel.app"
-      - key: SUPABASE_AUTH_ENABLED
         value: "false"
+      - key: DEMO_DATA_AUTO_SEED
+        value: "false"
+      - key: CORS_ORIGINS
+        value: "https://uzhavan360-connect.vercel.app,https://uzhavan360.vercel.app,https://uzhavan360-connect-three.vercel.app"
+      - key: SUPABASE_URL
+        sync: false # set manually in Render dashboard
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false # set manually in Render dashboard
+      - key: SUPABASE_SECRET_KEY
+        sync: false # set manually in Render dashboard
+      - key: SUPABASE_AUTH_ENABLED
+        value: "false" # enable after setting Supabase vars
       - key: NLP_PROVIDER
         value: demo_rule_fallback
       - key: TELEPHONY_PROVIDER
         value: simulator_local
       - key: SMS_PROVIDER
         value: simulator_local
-    disk:
-      name: uzhavan360-data
-      mountPath: /app/data
-      sizeGB: 1

@@ -1,8 +1,10 @@
 """Authentication endpoints with clean boundary between real password auth, Supabase Auth, and demo role access."""
+import re
 import secrets
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials
 from pydantic import BaseModel, Field
+from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -20,7 +22,7 @@ from app.core.supabase_client import verify_supabase_access_token
 from app.database.session import get_db
 from app.models.entities import Buyer, Farmer, Transporter, User
 from app.repositories.core_repos import FarmerRepository
-from app.schemas.domain import AuthResponse, DemoLoginRequest, LoginRequest, UserOut
+from app.schemas.domain import AuthResponse, DemoLoginRequest, LoginRequest, RegisterRequest, UserOut
 
 
 class SupabaseExchangeRequest(BaseModel):
@@ -98,15 +100,61 @@ def list_demo_accounts(db: Session = Depends(get_db)):
     }
 
 
+@router.post("/register", response_model=AuthResponse, status_code=status.HTTP_201_CREATED)
+def register(payload: RegisterRequest, db: Session = Depends(get_db)):
+    """Register a new farmer user with normalized email and securely hashed password."""
+    email = payload.email.strip().lower()
+    existing = db.query(User).filter(func.lower(User.email) == email).first()
+    if existing:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="An account with this email already exists",
+        )
+
+    base = re.sub(r"[^a-z0-9_]", "_", email.split("@")[0])[:40] or "farmer"
+    username = base
+    if db.query(User).filter(User.username == username).first():
+        username = f"{base}_{secrets.token_hex(3)}"
+
+    user = User(
+        username=username,
+        email=email,
+        password_hash=hash_password(payload.password),
+        role="farmer",
+        full_name=payload.full_name,
+        preferred_language=payload.preferred_language or "ta",
+        is_active=True,
+        is_demo=False,
+    )
+    try:
+        db.add(user)
+        db.commit()
+        db.refresh(user)
+    except IntegrityError as exc:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="An account with this email already exists",
+        ) from exc
+
+    token = create_access_token(user_id=user.id, role=user.role, is_demo_session=False)
+    return AuthResponse(access_token=token, auth_mode="password_auth", user=_to_user_out(db, user))
+
+
 @router.post("/login", response_model=AuthResponse)
 def login(payload: LoginRequest, db: Session = Depends(get_db)):
+    identifier = (payload.email or payload.username or "").strip()
     user = (
         db.query(User)
-        .filter((User.username == payload.username) | (User.phone == payload.username))
+        .filter(
+            (func.lower(User.email) == identifier.lower())
+            | (User.username == identifier)
+            | (User.phone == identifier)
+        )
         .first()
     )
     if not user or not verify_password(payload.password, user.password_hash):
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid username or password")
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid email or password")
     if not user.is_active:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Account is inactive")
 
@@ -126,15 +174,23 @@ def demo_login(payload: DemoLoginRequest, db: Session = Depends(get_db)):
 
     if payload.role == "farmer":
         farmer = (
-            db.query(Farmer).filter(Farmer.id == payload.farmer_id).first()
+            db.query(Farmer).filter(Farmer.id == payload.farmer_id, Farmer.is_demo == True).first()  # noqa: E712
             if payload.farmer_id
-            else db.query(Farmer).order_by(Farmer.id.asc()).first()
+            else db.query(Farmer).filter(Farmer.is_demo == True).order_by(Farmer.id.asc()).first()  # noqa: E712
         )
         if not farmer or not farmer.user_id:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Demo farmer user not found")
-        user = db.query(User).filter(User.id == farmer.user_id).first()
+        user = (
+            db.query(User)
+            .filter(User.id == farmer.user_id, User.is_demo == True, User.is_active == True)  # noqa: E712
+            .first()
+        )
     else:
-        user = db.query(User).filter(User.role == payload.role, User.is_active == True).first()  # noqa: E712
+        user = (
+            db.query(User)
+            .filter(User.role == payload.role, User.is_demo == True, User.is_active == True)  # noqa: E712
+            .first()
+        )
 
     if not user:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"No demo user for role '{payload.role}'")

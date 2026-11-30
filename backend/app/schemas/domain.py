@@ -1,13 +1,47 @@
 """Pydantic v2 request and response schemas for UZHAVAN360."""
+import re
 from datetime import datetime
 from typing import Any, Dict, List, Literal, Optional
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+
+_EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
 # --- Auth ---
+class RegisterRequest(BaseModel):
+    full_name: str = Field(..., min_length=2, max_length=180)
+    email: str = Field(..., min_length=5, max_length=200)
+    password: str = Field(..., min_length=6, max_length=128)
+    preferred_language: str = Field(default="ta", max_length=10)
+
+    @field_validator("full_name")
+    @classmethod
+    def _clean_full_name(cls, v: str) -> str:
+        cleaned = v.strip()
+        if len(cleaned) < 2:
+            raise ValueError("Full name must be at least 2 characters")
+        return cleaned
+
+    @field_validator("email")
+    @classmethod
+    def _validate_email(cls, v: str) -> str:
+        cleaned = v.strip().lower()
+        if not _EMAIL_RE.match(cleaned):
+            raise ValueError("Please enter a valid email address")
+        return cleaned
+
+
 class LoginRequest(BaseModel):
-    username: str = Field(..., min_length=2, max_length=120)
+    username: Optional[str] = Field(default=None, min_length=2, max_length=200)
+    email: Optional[str] = Field(default=None, min_length=3, max_length=200)
     password: str = Field(..., min_length=3, max_length=128)
+
+    @model_validator(mode="after")
+    def _require_identifier(self):
+        if not ((self.email and self.email.strip()) or (self.username and self.username.strip())):
+            raise ValueError("Email or username is required")
+        return self
 
 
 class DemoLoginRequest(BaseModel):
