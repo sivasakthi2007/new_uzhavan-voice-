@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Sprout, Mic, Building2, UserPlus, LogIn, Languages, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { api } from '../../services/api';
+import { api, BACKEND_UNAVAILABLE_MESSAGE, isBackendDisconnectedInDeploy } from '../../services/api';
 import BrandLogo from '../../components/common/BrandLogo';
 import ProviderBanner from '../../components/common/ProviderBanner';
 
@@ -51,6 +51,7 @@ export default function WelcomePage() {
     confirm_password: '',
   });
 
+  const backendDisconnected = isBackendDisconnectedInDeploy();
   const supabaseReady = Boolean(
     supabaseConfig?.supabase_auth_enabled &&
       supabaseConfig?.supabase_configured &&
@@ -160,6 +161,14 @@ export default function WelcomePage() {
     e.preventDefault();
     setError('');
     setNotice('');
+    if (backendDisconnected) {
+      setError(
+        lang === 'ta'
+          ? 'பின்தள சேவையகம் (backend) இணைக்கப்படாததால் உள்நுழைவு தற்காலிகமாக கிடைக்காது.'
+          : BACKEND_UNAVAILABLE_MESSAGE
+      );
+      return;
+    }
     setBusy(true);
     try {
       const loggedUser = await passwordLogin(loginForm.username, loginForm.password);
@@ -199,6 +208,16 @@ export default function WelcomePage() {
           return;
         }
         navigate('/farmer/home');
+        return;
+      }
+
+      if (backendDisconnected) {
+        setError(
+          lang === 'ta'
+            ? 'பின்தள சேவையகம் (backend) இணைக்கப்படாததால் புதிய பதிவு தற்காலிகமாக கிடைக்காது.'
+            : BACKEND_UNAVAILABLE_MESSAGE
+        );
+        setBusy(false);
         return;
       }
 
@@ -392,6 +411,14 @@ export default function WelcomePage() {
               </button>
             )}
           </div>
+
+          {backendDisconnected && (
+            <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+              {lang === 'ta'
+                ? 'பின்தள சேவையகம் (backend) இணைக்கப்படாததால் உள்நுழைவு மற்றும் புதிய பதிவு தற்காலிகமாக கிடைக்காது.'
+                : 'Authentication is temporarily unavailable because the backend is not connected in this preview.'}
+            </div>
+          )}
 
           {notice && (
             <div className="rounded-lg bg-uzhavan-primary-container p-3 text-sm text-uzhavan-primary">

@@ -1,7 +1,8 @@
 import React from 'react';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import App from '../App';
+import { isBackendDisconnectedInDeploy } from '../services/api';
 
 describe('Email + Password Auth Flow (Local SQLite Mode)', () => {
   beforeEach(() => {
@@ -94,5 +95,57 @@ describe('Email + Password Auth Flow (Local SQLite Mode)', () => {
     fireEvent.click(screen.getByRole('button', { name: /Logout|வெளியேறு/i }));
     await waitFor(() => expect(window.location.pathname).toBe('/'));
     expect(sessionStorage.getItem('uzhavan360_session_token')).toBeNull();
+  });
+});
+
+describe('Deployed Frontend Without Backend Safeguard', () => {
+  const originalLocation = window.location;
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+    Object.defineProperty(window, 'location', {
+      configurable: true,
+      value: originalLocation,
+    });
+  });
+
+  it('keeps local dev enabled and blocks auth requests on deployed host when VITE_API_BASE_URL is missing', async () => {
+    expect(isBackendDisconnectedInDeploy()).toBe(false);
+
+    vi.stubEnv('PROD', true);
+    vi.stubEnv('VITE_API_BASE_URL', '');
+    Object.defineProperty(window, 'location', {
+      configurable: true,
+      value: { ...originalLocation, hostname: 'uzhavan360.vercel.app', pathname: '/' },
+    });
+
+    expect(isBackendDisconnectedInDeploy()).toBe(true);
+
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(<App />);
+
+    await waitFor(() =>
+      expect(
+        screen.getByText(/Authentication is temporarily unavailable|தற்காலிகமாக கிடைக்காது/i)
+      ).toBeInTheDocument()
+    );
+
+    fireEvent.change(screen.getByLabelText(/Email or Username|மின்னஞ்சல்/i), {
+      target: { value: 'farmer@example.com' },
+    });
+    fireEvent.change(screen.getByLabelText(/^Password|^கடவுச்சொல்/i), {
+      target: { value: 'secret123' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /^Sign In$|^உள்நுழை$/i }));
+
+    await waitFor(() =>
+      expect(
+        screen.getAllByText(/backend is not connected|இணைக்கப்படாததால்/i).length
+      ).toBeGreaterThanOrEqual(1)
+    );
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

@@ -1,4 +1,17 @@
-const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api';
+const RAW_API_BASE = (import.meta.env.VITE_API_BASE_URL || '').trim();
+const API_BASE = RAW_API_BASE || '/api';
+
+const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '::1', '']);
+
+export const BACKEND_UNAVAILABLE_MESSAGE =
+  'Authentication is temporarily unavailable because the backend is not connected.';
+
+export function isBackendDisconnectedInDeploy() {
+  if (RAW_API_BASE) return false;
+  if (!import.meta.env.PROD) return false;
+  if (typeof window === 'undefined') return false;
+  return !LOCAL_HOSTS.has(window.location.hostname);
+}
 
 const TOKEN_KEY = 'uzhavan360_session_token';
 
@@ -15,6 +28,13 @@ export function setAuthToken(token) {
 }
 
 async function request(path, options = {}) {
+  if (isBackendDisconnectedInDeploy()) {
+    const error = new Error(BACKEND_UNAVAILABLE_MESSAGE);
+    error.status = 503;
+    error.code = 'BACKEND_NOT_CONNECTED';
+    throw error;
+  }
+
   const token = getAuthToken();
   const headers = {
     ...(options.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }),
@@ -43,7 +63,9 @@ async function request(path, options = {}) {
     } catch {
       // keep status text
     }
-    const error = new Error(detail);
+    const error = new Error(
+      res.status === 405 && !RAW_API_BASE ? BACKEND_UNAVAILABLE_MESSAGE : detail
+    );
     error.status = res.status;
     error.code = errorCode;
     throw error;
