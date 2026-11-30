@@ -125,6 +125,19 @@ async def security_and_size_middleware(request: Request, call_next):
     return response
 
 
+def _extract_sqlstate(exc: BaseException) -> str:
+    """Safely extract SQLSTATE/pgcode without stringifying the exception."""
+    orig = getattr(exc, "orig", None)
+    for candidate in (exc, orig):
+        if candidate is None:
+            continue
+        for attr in ("sqlstate", "pgcode"):
+            value = getattr(candidate, attr, None)
+            if isinstance(value, str) and value.strip():
+                return value.strip()
+    return "unknown"
+
+
 @app.get("/api/health")
 def health_check():
     db_ok = False
@@ -132,7 +145,12 @@ def health_check():
         with engine.connect() as conn:
             conn.execute(text("SELECT 1"))
         db_ok = True
-    except Exception:
+    except Exception as exc:
+        logger.error(
+            "Health check database connection failed: exc_type=%s sqlstate=%s",
+            type(exc).__name__,
+            _extract_sqlstate(exc),
+        )
         db_ok = False
 
     return {
