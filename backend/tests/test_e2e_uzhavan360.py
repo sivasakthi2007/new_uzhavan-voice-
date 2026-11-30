@@ -10,8 +10,10 @@ from app.main import app  # noqa: E402
 
 @pytest.fixture(scope="module")
 def client():
-    with TestClient(app) as c:
-        yield c
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setenv("KNOWLEDGE_INGEST_ON_STARTUP", "true")
+        with TestClient(app) as c:
+            yield c
 
 
 def test_01_health_and_demo_seed(client: TestClient):

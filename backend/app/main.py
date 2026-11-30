@@ -1,5 +1,6 @@
 """UZHAVAN360 Main FastAPI Application."""
 import logging
+import os
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, Response
@@ -42,6 +43,13 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s [%(nam
 logger = logging.getLogger("uzhavan360")
 
 
+def _is_truthy_env(name: str, default: bool = False) -> bool:
+    raw = os.environ.get(name)
+    if raw is None:
+        return default
+    return raw.strip().lower() in {"true", "1", "yes"}
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     settings = get_settings()
@@ -50,8 +58,13 @@ async def lifespan(_app: FastAPI):
 
     db = SessionLocal()
     try:
-        kb_stats = KnowledgeService(db).ingest_verified_corpus(force_reindex=False)
-        logger.info("Verified knowledge corpus check: %s", kb_stats)
+        if _is_truthy_env("KNOWLEDGE_INGEST_ON_STARTUP", default=False):
+            kb_stats = KnowledgeService(db).ingest_verified_corpus(force_reindex=False)
+            logger.info("Verified knowledge corpus ingestion executed: %s", kb_stats)
+        else:
+            logger.info(
+                "Verified knowledge corpus ingestion skipped (KNOWLEDGE_INGEST_ON_STARTUP is disabled)."
+            )
         if settings.DEMO_DATA_AUTO_SEED:
             seeded = seed_demo_data(db)
             sup_seeded = seed_supplemental_resources_and_harvests(db)
