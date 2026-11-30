@@ -1,6 +1,13 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { api, getAuthToken, setAuthToken } from '../services/api';
 import { getSupabaseClient, getSupabaseRuntimeConfig } from '../services/supabaseClient';
+import {
+  clearDemoSession,
+  createDemoRegistration,
+  getDemoAccountByRole,
+  restoreDemoSession,
+  saveDemoSession,
+} from '../services/demoAuth';
 
 const AuthContext = createContext(null);
 
@@ -104,6 +111,18 @@ export function AuthProvider({ children }) {
           }
         });
         subscription = listener?.subscription || null;
+      }
+
+      // Check for demo session before real token bootstrap
+      const demoSession = restoreDemoSession();
+      if (demoSession) {
+        if (active) {
+          setUser(demoSession.user);
+          setAuthMode(demoSession.auth_mode);
+          if (demoSession.user.preferred_language) setLang(demoSession.user.preferred_language);
+          setLoading(false);
+        }
+        return;
       }
 
       const token = getAuthToken();
@@ -259,7 +278,28 @@ export function AuthProvider({ children }) {
     return { farmer: res.farmer, user: null };
   };
 
+  const frontendDemoLogin = (role) => {
+    const demoUser = getDemoAccountByRole(role);
+    if (!demoUser) throw new Error(`No demo account for role '${role}'`);
+    saveDemoSession(demoUser);
+    setUser(demoUser);
+    setAuthMode('frontend_demo');
+    if (demoUser.preferred_language) setLang(demoUser.preferred_language);
+    return demoUser;
+  };
+
+  const frontendDemoRegister = ({ fullName, email }) => {
+    const demoUser = createDemoRegistration({ fullName, email });
+    saveDemoSession(demoUser);
+    setUser(demoUser);
+    setAuthMode('frontend_demo');
+    if (demoUser.preferred_language) setLang(demoUser.preferred_language);
+    return demoUser;
+  };
+
   const logout = async () => {
+    // Clear demo session first (always safe, no-op if not demo)
+    clearDemoSession();
     try {
       await api.logout();
     } catch {
@@ -301,6 +341,8 @@ export function AuthProvider({ children }) {
         supabaseClaim,
         completeFarmerProfile,
         registerFarmer,
+        frontendDemoLogin,
+        frontendDemoRegister,
         logout,
         refreshMe,
       }}

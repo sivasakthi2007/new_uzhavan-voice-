@@ -4,6 +4,7 @@ import { Home, Sprout, Mic, Store, LayoutGrid, LogOut, Languages } from 'lucide-
 import { useAuth } from '../context/AuthContext';
 import { t } from '../utils/i18n';
 import BrandLogo from '../components/common/BrandLogo';
+import DemoModeBanner from '../components/common/DemoModeBanner';
 
 export default function FarmerLayout() {
   const { lang, setLang, logout } = useAuth();
@@ -81,7 +82,8 @@ export default function FarmerLayout() {
         </nav>
       </header>
 
-      <main className="flex-1 mx-auto w-full max-w-4xl px-3 sm:px-4 py-4 sm:py-5 pb-24 md:pb-8 min-w-0">
+      <main className="flex-1 mx-auto w-full max-w-4xl px-3 sm:px-4 py-4 sm:py-5 pb-24 md:pb-8 min-w-0 space-y-3">
+        <DemoModeBanner />
         <Outlet />
       </main>
 

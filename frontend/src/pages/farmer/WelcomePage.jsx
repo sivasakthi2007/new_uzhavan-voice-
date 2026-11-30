@@ -3,8 +3,10 @@ import { useNavigate } from 'react-router-dom';
 import { Sprout, Mic, Building2, UserPlus, LogIn, Languages, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { api, BACKEND_UNAVAILABLE_MESSAGE, isBackendDisconnectedInDeploy } from '../../services/api';
+import { DEMO_ACCOUNTS } from '../../services/demoAuth';
 import BrandLogo from '../../components/common/BrandLogo';
 import ProviderBanner from '../../components/common/ProviderBanner';
+import DemoModeBanner from '../../components/common/DemoModeBanner';
 
 export default function WelcomePage() {
   const {
@@ -21,6 +23,8 @@ export default function WelcomePage() {
     supabaseClaim,
     completeFarmerProfile,
     registerFarmer,
+    frontendDemoLogin,
+    frontendDemoRegister,
     logout,
   } = useAuth();
   const navigate = useNavigate();
@@ -28,6 +32,7 @@ export default function WelcomePage() {
   const [demoAccounts, setDemoAccounts] = useState({ demo_auth_enabled: false, farmers: [], staff: [] });
   const [selectedFarmerId, setSelectedFarmerId] = useState('');
   const [mode, setMode] = useState('login');
+  const [demoRegForm, setDemoRegForm] = useState({ full_name: '', email: '' });
   const [useLegacyLogin, setUseLegacyLogin] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -155,6 +160,32 @@ export default function WelcomePage() {
     } finally {
       setBusy(false);
     }
+  };
+
+  const handleFrontendDemoLogin = (role) => {
+    setError('');
+    setNotice('');
+    try {
+      const loggedUser = frontendDemoLogin(role);
+      navigate(routeForRole(loggedUser.role));
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  const handleFrontendDemoRegister = (e) => {
+    e.preventDefault();
+    setError('');
+    setNotice('');
+    if (!demoRegForm.full_name.trim()) {
+      setError(lang === 'ta' ? 'முழுப் பெயரை உள்ளிடவும்.' : 'Please enter your full name.');
+      return;
+    }
+    const loggedUser = frontendDemoRegister({
+      fullName: demoRegForm.full_name.trim(),
+      email: demoRegForm.email.trim(),
+    });
+    navigate(routeForRole(loggedUser.role));
   };
 
   const handlePasswordLogin = async (e) => {
@@ -410,13 +441,38 @@ export default function WelcomePage() {
                 <span>{lang === 'ta' ? 'டெமோ அணுகல்' : 'Demo Access'}</span>
               </button>
             )}
+            {backendDisconnected && !demoAccounts.demo_auth_enabled && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('frontend_demo');
+                  setError('');
+                }}
+                className={mode === 'frontend_demo' ? 'btn-primary' : 'btn-secondary'}
+              >
+                <Sprout className="h-4 w-4" />
+                <span>{lang === 'ta' ? 'டெமோ முறை' : 'Demo Mode'}</span>
+              </button>
+            )}
           </div>
 
-          {backendDisconnected && (
-            <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-              {lang === 'ta'
-                ? 'பின்தள சேவையகம் (backend) இணைக்கப்படாததால் உள்நுழைவு மற்றும் புதிய பதிவு தற்காலிகமாக கிடைக்காது.'
-                : 'Authentication is temporarily unavailable because the backend is not connected in this preview.'}
+          {backendDisconnected && mode !== 'frontend_demo' && (
+            <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 flex flex-wrap items-center justify-between gap-2">
+              <span>
+                {lang === 'ta'
+                  ? 'பின்தள சேவையகம் (backend) இணைக்கப்படாததால் உள்நுழைவு மற்றும் புதிய பதிவு தற்காலிகமாக கிடைக்காது.'
+                  : 'Authentication is temporarily unavailable because the backend is not connected in this preview.'}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('frontend_demo');
+                  setError('');
+                }}
+                className="text-xs font-semibold text-uzhavan-primary underline shrink-0"
+              >
+                {lang === 'ta' ? 'டெமோ முறையைத் திற' : 'Open Demo Mode'}
+              </button>
             </div>
           )}
 
@@ -429,6 +485,80 @@ export default function WelcomePage() {
           {error && (
             <div className="rounded-lg bg-uzhavan-danger-soft p-3 text-sm text-uzhavan-danger-text">
               {error}
+            </div>
+          )}
+
+          {backendDisconnected && mode === 'frontend_demo' && (
+            <div className="space-y-4">
+              <DemoModeBanner forceShow />
+
+              <div className="grid gap-4 md:grid-cols-2">
+                <div className="card-tonal space-y-3">
+                  <h2 className="text-sm font-semibold text-uzhavan-text">
+                    {lang === 'ta' ? 'டெமோ உள்நுழைவு (Demo Login)' : 'Demo Login'}
+                  </h2>
+                  <p className="text-xs text-uzhavan-muted-strong">
+                    {lang === 'ta'
+                      ? 'முன் வரையறுக்கப்பட்ட டெமோ கணக்குகளில் ஒன்றைத் தேர்ந்தெடுக்கவும்:'
+                      : 'Sign in with a predefined non-sensitive demo profile:'}
+                  </p>
+                  <div className="grid gap-2">
+                    {DEMO_ACCOUNTS.map((acct) => (
+                      <button
+                        key={acct.id}
+                        type="button"
+                        onClick={() => handleFrontendDemoLogin(acct.role)}
+                        className="btn-secondary justify-between text-left text-xs py-2.5 px-3"
+                      >
+                        <span className="font-semibold text-uzhavan-text">{acct.full_name}</span>
+                        <span className="text-uzhavan-muted">{acct.username} ({acct.role})</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="card-tonal space-y-3">
+                  <h2 className="text-sm font-semibold text-uzhavan-text">
+                    {lang === 'ta' ? 'டெமோ பதிவு (Demo Registration)' : 'Demo Registration'}
+                  </h2>
+                  <p className="text-xs text-uzhavan-muted-strong">
+                    {lang === 'ta'
+                      ? 'தற்காலிக டெமோ விவசாயி கணக்கை உருவாக்கி டாஷ்போர்டைத் திறக்கவும்.'
+                      : 'Create a temporary frontend-only demo farmer session.'}
+                  </p>
+                  <form onSubmit={handleFrontendDemoRegister} className="space-y-2.5">
+                    <div>
+                      <label htmlFor="demo-reg-name" className="block text-xs font-medium text-uzhavan-muted-strong mb-1">
+                        {lang === 'ta' ? 'முழுப் பெயர் *' : 'Demo Full Name *'}
+                      </label>
+                      <input
+                        id="demo-reg-name"
+                        required
+                        className="input-field bg-white"
+                        value={demoRegForm.full_name}
+                        onChange={(e) => setDemoRegForm({ ...demoRegForm, full_name: e.target.value })}
+                        placeholder="e.g., Demo Farmer"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="demo-reg-email" className="block text-xs font-medium text-uzhavan-muted-strong mb-1">
+                        {lang === 'ta' ? 'மின்னஞ்சல் (விருப்பம்)' : 'Demo Email (optional)'}
+                      </label>
+                      <input
+                        id="demo-reg-email"
+                        type="email"
+                        className="input-field bg-white"
+                        value={demoRegForm.email}
+                        onChange={(e) => setDemoRegForm({ ...demoRegForm, email: e.target.value })}
+                        placeholder="demo.farmer@uzhavan360.app"
+                      />
+                    </div>
+                    <button type="submit" className="btn-primary w-full">
+                      {lang === 'ta' ? 'டெமோ கணக்கைத் தொடங்கு' : 'Start Demo Session'}
+                    </button>
+                  </form>
+                </div>
+              </div>
             </div>
           )}
 
@@ -820,6 +950,39 @@ export default function WelcomePage() {
                       </button>
                     )}
                   </div>
+                  {backendDisconnected && (
+                    <div className="border-t border-uzhavan-border pt-3 space-y-2">
+                      <div className="text-xs font-medium text-uzhavan-muted-strong">
+                        {lang === 'ta'
+                          ? 'டெமோ முறை — பின்தளம் இல்லாமல் உடனே பார்க்க:'
+                          : 'Demo Mode — Explore without a backend:'}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleFrontendDemoLogin('farmer')}
+                          className="btn-secondary text-xs"
+                        >
+                          <Sprout className="h-4 w-4 text-uzhavan-primary" />
+                          <span>
+                            {lang === 'ta'
+                              ? 'டெமோ கணக்கில் உள்நுழையவும் (Login with Demo Account)'
+                              : 'Login with Demo Account'}
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setMode('frontend_demo');
+                            setError('');
+                          }}
+                          className="text-xs font-medium text-uzhavan-primary hover:underline"
+                        >
+                          {lang === 'ta' ? 'பிற டெமோ பாத்திரங்கள் / பதிவு' : 'More Demo Roles / Register'}
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </form>
               )}
 

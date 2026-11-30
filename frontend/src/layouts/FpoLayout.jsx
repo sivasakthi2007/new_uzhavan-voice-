@@ -18,6 +18,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { t } from '../utils/i18n';
 import BrandLogo from '../components/common/BrandLogo';
+import DemoModeBanner from '../components/common/DemoModeBanner';
 
 export default function FpoLayout() {
   const { user, lang, setLang, logout } = useAuth();
@@ -168,7 +169,8 @@ export default function FpoLayout() {
           </button>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto min-w-0">
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto min-w-0 space-y-4">
+          <DemoModeBanner />
           <Outlet />
         </main>
       </div>

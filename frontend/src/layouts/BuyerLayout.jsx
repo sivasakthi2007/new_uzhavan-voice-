@@ -3,6 +3,7 @@ import { Outlet, useNavigate } from 'react-router-dom';
 import { Store, LogOut, Languages } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import BrandLogo from '../components/common/BrandLogo';
+import DemoModeBanner from '../components/common/DemoModeBanner';
 
 export default function BuyerLayout() {
   const { user, lang, setLang, logout } = useAuth();
@@ -51,7 +52,8 @@ export default function BuyerLayout() {
         </div>
       </header>
 
-      <main className="flex-1 mx-auto w-full max-w-5xl px-4 py-6 min-w-0">
+      <main className="flex-1 mx-auto w-full max-w-5xl px-4 py-6 min-w-0 space-y-4">
+        <DemoModeBanner />
         <Outlet />
       </main>
     </div>
