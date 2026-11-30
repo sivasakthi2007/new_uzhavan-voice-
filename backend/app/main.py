@@ -1,6 +1,9 @@
 """UZHAVAN360 Main FastAPI Application."""
+import errno
 import logging
 import os
+import socket
+import ssl
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, Response
@@ -138,6 +141,96 @@ def _extract_sqlstate(exc: BaseException) -> str:
     return "unknown"
 
 
+def _iter_exception_chain(exc: BaseException):
+    """Yield exc and its unique linked .orig / __cause__ / __context__ exceptions."""
+    queue = [exc]
+    seen = set()
+    while queue:
+        current = queue.pop(0)
+        if current is None or id(current) in seen:
+            continue
+        seen.add(id(current))
+        yield current
+        for attr in ("orig", "__cause__", "__context__"):
+            nxt = getattr(current, attr, None)
+            if isinstance(nxt, BaseException) and id(nxt) not in seen:
+                queue.append(nxt)
+
+
+def _classify_db_error(exc: BaseException) -> str:
+    """Map a database exception chain to a safe allowlisted failure category."""
+    sqlstate = _extract_sqlstate(exc)
+    if sqlstate in {"28P01", "28000"}:
+        return "authentication_failed"
+
+    chain = list(_iter_exception_chain(exc))
+    text_blob = " ".join(str(item).lower() for item in chain)
+
+    if any(
+        marker in text_blob
+        for marker in (
+            "tenant or user not found",
+            "server login has been failing",
+            "circuit breaker",
+            "pgbouncer",
+            "pooler",
+            "db_termination",
+            "too many clients",
+            "max client",
+        )
+    ):
+        return "pooler_configuration_error"
+
+    if any(
+        marker in text_blob
+        for marker in (
+            "password authentication failed",
+            "authentication failed",
+            "no pg_hba.conf entry",
+            "invalid password",
+        )
+    ):
+        return "authentication_failed"
+
+    if any(isinstance(item, socket.gaierror) for item in chain) or any(
+        marker in text_blob
+        for marker in (
+            "name or service not known",
+            "nodename nor servname provided",
+            "temporary failure in name resolution",
+            "getaddrinfo failed",
+            "could not translate host name",
+        )
+    ):
+        return "dns_resolution_failed"
+
+    if any(getattr(item, "errno", None) in {errno.ENETUNREACH, errno.EHOSTUNREACH} for item in chain) or any(
+        marker in text_blob
+        for marker in ("network is unreachable", "no route to host", "cannot assign requested address")
+    ):
+        return "network_unreachable"
+
+    if any(
+        isinstance(item, (TimeoutError, socket.timeout)) or getattr(item, "errno", None) == errno.ETIMEDOUT
+        for item in chain
+    ) or any(marker in text_blob for marker in ("timeout expired", "connection timed out", "timed out")):
+        return "connection_timeout"
+
+    if any(
+        isinstance(item, ConnectionRefusedError) or getattr(item, "errno", None) == errno.ECONNREFUSED
+        for item in chain
+    ) or "connection refused" in text_blob:
+        return "connection_refused"
+
+    if any(isinstance(item, ssl.SSLError) for item in chain) or any(
+        marker in text_blob
+        for marker in ("ssl", "tls", "certificate", "wrong version number", "handshake")
+    ):
+        return "ssl_error"
+
+    return "unknown_connection_error"
+
+
 @app.get("/api/health")
 def health_check():
     db_ok = False
@@ -147,9 +240,10 @@ def health_check():
         db_ok = True
     except Exception as exc:
         logger.error(
-            "Health check database connection failed: exc_type=%s sqlstate=%s",
+            "Health check database connection failed: exc_type=%s sqlstate=%s category=%s",
             type(exc).__name__,
             _extract_sqlstate(exc),
+            _classify_db_error(exc),
         )
         db_ok = False
 
