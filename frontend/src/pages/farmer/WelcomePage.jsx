@@ -15,6 +15,7 @@ export default function WelcomePage() {
     supabaseConfig,
     demoLogin,
     passwordLogin,
+    registerWithEmail,
     supabaseLogin,
     supabaseSignUp,
     supabaseClaim,
@@ -47,6 +48,7 @@ export default function WelcomePage() {
     district: '',
     preferred_language: 'ta',
     password: '',
+    confirm_password: '',
   });
 
   const supabaseReady = Boolean(
@@ -64,7 +66,7 @@ export default function WelcomePage() {
       ? '/buyer/portal'
       : '/fpo/overview';
 
-  const needsFarmerProfile = Boolean(user && user.role === 'farmer' && !user.farmer_id);
+  const needsFarmerProfile = Boolean(user && user.role === 'farmer' && !user.farmer_id && supabaseReady);
 
   useEffect(() => {
     if (user && !needsFarmerProfile) {
@@ -200,11 +202,26 @@ export default function WelcomePage() {
         return;
       }
 
-      await registerFarmer({
-        ...regForm,
-        password: regForm.password || undefined,
+      if (!regForm.confirm_password || regForm.password !== regForm.confirm_password) {
+        setError(lang === 'ta' ? 'கடவுச்சொற்கள் பொருந்தவில்லை.' : 'Passwords do not match.');
+        setBusy(false);
+        return;
+      }
+
+      await registerWithEmail({
+        fullName: regForm.full_name,
+        email: regForm.email,
+        password: regForm.password,
+        preferredLanguage: regForm.preferred_language,
       });
-      navigate('/farmer/home');
+      setNotice(
+        lang === 'ta'
+          ? 'கணக்கு உருவாக்கப்பட்டது! உங்கள் மின்னஞ்சல் மற்றும் கடவுச்சொல் கொண்டு உள்நுழையவும்.'
+          : 'Account created! Please sign in with your email and password.'
+      );
+      setLoginForm({ username: regForm.email.trim(), password: '' });
+      setRegForm((prev) => ({ ...prev, password: '', confirm_password: '' }));
+      setMode('login');
     } catch (err) {
       setError(err.message);
     } finally {
@@ -498,6 +515,84 @@ export default function WelcomePage() {
           )}
 
           {mode === 'register' && (
+            !supabaseReady ? (
+              <form onSubmit={handleRegisterFarmer} className="grid gap-3.5 max-w-md">
+                <div>
+                  <label htmlFor="reg-full-name" className="block text-xs font-medium text-uzhavan-muted-strong mb-1">
+                    {lang === 'ta' ? 'முழுப் பெயர் *' : 'Full Name *'}
+                  </label>
+                  <input
+                    id="reg-full-name"
+                    required
+                    minLength={2}
+                    className="input-field"
+                    value={regForm.full_name}
+                    onChange={(e) => setRegForm({ ...regForm, full_name: e.target.value })}
+                    placeholder="e.g., Arumugam Pillai"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="reg-email" className="block text-xs font-medium text-uzhavan-muted-strong mb-1">
+                    {lang === 'ta' ? 'மின்னஞ்சல் *' : 'Email *'}
+                  </label>
+                  <input
+                    id="reg-email"
+                    required
+                    type="email"
+                    className="input-field"
+                    value={regForm.email}
+                    onChange={(e) => setRegForm({ ...regForm, email: e.target.value })}
+                    placeholder="farmer@example.com"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="reg-password" className="block text-xs font-medium text-uzhavan-muted-strong mb-1">
+                    {lang === 'ta' ? 'கடவுச்சொல் *' : 'Password *'}
+                  </label>
+                  <input
+                    id="reg-password"
+                    required
+                    minLength={6}
+                    type="password"
+                    className="input-field"
+                    value={regForm.password}
+                    onChange={(e) => setRegForm({ ...regForm, password: e.target.value })}
+                    placeholder="Minimum 6 characters"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="reg-confirm-password" className="block text-xs font-medium text-uzhavan-muted-strong mb-1">
+                    {lang === 'ta' ? 'கடவுச்சொல்லை உறுதிப்படுத்தவும் *' : 'Confirm Password *'}
+                  </label>
+                  <input
+                    id="reg-confirm-password"
+                    required
+                    minLength={6}
+                    type="password"
+                    className="input-field"
+                    value={regForm.confirm_password}
+                    onChange={(e) => setRegForm({ ...regForm, confirm_password: e.target.value })}
+                    placeholder="Re-enter your password"
+                  />
+                </div>
+                <div className="flex flex-wrap items-center gap-3 pt-1">
+                  <button type="submit" disabled={busy} className="btn-primary">
+                    {busy ? 'Creating Account...' : lang === 'ta' ? 'பதிவு செய்' : 'Register'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMode('login');
+                      setError('');
+                      setNotice('');
+                    }}
+                    className="text-xs font-medium text-uzhavan-primary hover:underline"
+                  >
+                    {lang === 'ta' ? 'ஏற்கனவே கணக்கு உள்ளதா? உள்நுழையவும்' : 'Already have an account? Login'}
+                  </button>
+                </div>
+              </form>
+            ) : (
             <form onSubmit={handleRegisterFarmer} className="grid gap-3.5 sm:grid-cols-2">
               {supabaseReady && (
                 <>
@@ -617,6 +712,7 @@ export default function WelcomePage() {
                 </button>
               </div>
             </form>
+            )
           )}
 
           {mode === 'login' && (
@@ -652,18 +748,25 @@ export default function WelcomePage() {
               ) : (
                 <form onSubmit={handlePasswordLogin} className="grid gap-3.5">
                   <div>
-                    <label className="block text-xs font-medium text-uzhavan-muted-strong mb-1">Username or Phone</label>
+                    <label htmlFor="login-email" className="block text-xs font-medium text-uzhavan-muted-strong mb-1">
+                      {lang === 'ta' ? 'மின்னஞ்சல் அல்லது பயனர்பெயர்' : 'Email or Username'}
+                    </label>
                     <input
+                      id="login-email"
                       required
+                      type="text"
                       className="input-field"
                       value={loginForm.username}
                       onChange={(e) => setLoginForm({ ...loginForm, username: e.target.value })}
-                      placeholder="Enter username or mobile number"
+                      placeholder={supabaseReady ? 'Enter username or mobile number' : 'you@example.com or username'}
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-uzhavan-muted-strong mb-1">Password</label>
+                    <label htmlFor="login-password" className="block text-xs font-medium text-uzhavan-muted-strong mb-1">
+                      {lang === 'ta' ? 'கடவுச்சொல்' : 'Password'}
+                    </label>
                     <input
+                      id="login-password"
                       required
                       type="password"
                       className="input-field"
@@ -672,9 +775,24 @@ export default function WelcomePage() {
                       placeholder="Enter your password"
                     />
                   </div>
-                  <button type="submit" disabled={busy} className="btn-primary">
-                    {busy ? 'Signing in...' : 'Sign In'}
-                  </button>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <button type="submit" disabled={busy} className="btn-primary">
+                      {busy ? 'Signing in...' : lang === 'ta' ? 'உள்நுழை' : 'Sign In'}
+                    </button>
+                    {!supabaseReady && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMode('register');
+                          setError('');
+                          setNotice('');
+                        }}
+                        className="text-xs font-medium text-uzhavan-primary hover:underline"
+                      >
+                        {lang === 'ta' ? 'புதிய கணக்கு உருவாக்கவும்' : 'Create an account (Register)'}
+                      </button>
+                    )}
+                  </div>
                 </form>
               )}
 

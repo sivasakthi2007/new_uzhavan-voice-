@@ -61,10 +61,15 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ role, farmer_id: farmerId }),
     }),
-  login: (username, password) =>
+  register: (payload) =>
+    request('/auth/register', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  login: (identifier, password) =>
     request('/auth/login', {
       method: 'POST',
-      body: JSON.stringify({ username, password }),
+      body: JSON.stringify({ username: identifier, email: identifier, password }),
     }),
   logout: () => request('/auth/logout', { method: 'POST' }),
   me: () => request('/auth/me'),

@@ -1,7 +1,10 @@
 # Environments & Secrets
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
+backend/.env
+frontend/.env
+*.backup-*
 
 # Python
 __pycache__/

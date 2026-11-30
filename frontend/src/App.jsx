@@ -34,7 +34,7 @@ import BuyerLayout from './layouts/BuyerLayout';
 import BuyerPortalPage from './pages/buyer/BuyerPortalPage';
 
 function RequireRole({ allowedRoles, children }) {
-  const { user, loading } = useAuth();
+  const { user, authMode, loading } = useAuth();
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-uzhavan-bg text-sm text-uzhavan-muted">
@@ -43,7 +43,7 @@ function RequireRole({ allowedRoles, children }) {
     );
   }
   if (!user) return <Navigate to="/" replace />;
-  if (user.role === 'farmer' && !user.farmer_id) {
+  if (user.role === 'farmer' && !user.farmer_id && authMode === 'supabase_auth') {
     return <Navigate to="/" replace />;
   }
   if (!allowedRoles.includes(user.role)) {

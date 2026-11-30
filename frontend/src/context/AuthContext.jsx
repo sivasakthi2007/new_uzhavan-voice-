@@ -144,6 +144,15 @@ export function AuthProvider({ children }) {
     return applyAuthSession(res);
   };
 
+  const registerWithEmail = async ({ fullName, email, password, preferredLanguage }) => {
+    return api.register({
+      full_name: fullName,
+      email,
+      password,
+      preferred_language: preferredLanguage || lang,
+    });
+  };
+
   const supabaseLogin = async (email, password) => {
     const sb = await getSupabaseClient();
     if (!sb) {
@@ -286,6 +295,7 @@ export function AuthProvider({ children }) {
         supabaseConfig,
         demoLogin,
         passwordLogin,
+        registerWithEmail,
         supabaseLogin,
         supabaseSignUp,
         supabaseClaim,
