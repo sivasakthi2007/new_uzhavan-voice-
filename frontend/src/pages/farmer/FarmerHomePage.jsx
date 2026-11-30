@@ -22,6 +22,7 @@ import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api';
 import { speakTamilCue } from '../../utils/voiceCue';
 import SupportNetworkPanel from '../../components/support/SupportNetworkPanel';
+import NearbyCropsSection from '../../components/farmer/NearbyCropsSection';
 
 export default function FarmerHomePage() {
   const { user, lang } = useAuth();
@@ -236,6 +237,9 @@ export default function FarmerHomePage() {
           })}
         </div>
       </section>
+
+      {/* Nearby Crops (Opt-In Cultivation Discovery) */}
+      <NearbyCropsSection lang={lang} farmer={farmer} />
 
       {/* Direct Swipe-to-Call Assigned FPO Officer & Local Support Link */}
       <SupportNetworkPanel compact />

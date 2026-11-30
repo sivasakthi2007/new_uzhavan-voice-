@@ -1,0 +1,54 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    expose:
+      - "8000"
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      DEBUG: "false"
+      DEMO_AUTH_ENABLED: "true"
+      DEMO_DATA_AUTO_SEED: "true"
+      SECRET_KEY: ${SECRET_KEY:-local-demo-only-secret-key-do-not-use-in-production}
+      DATABASE_URL: sqlite:////app/data/uzhavan360.db
+      SUPABASE_URL: ""
+      SUPABASE_PUBLISHABLE_KEY: ""
+      SUPABASE_SECRET_KEY: ""
+      SUPABASE_AUTH_ENABLED: "false"
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080}
+    volumes:
+      - uzhavan_sqlite_data:/app/data
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import sys, urllib.request, json; r=urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=4); d=json.loads(r.read().decode()); sys.exit(0 if r.status == 200 and d.get('status') == 'healthy' else 1)",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/ || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  uzhavan_sqlite_data:

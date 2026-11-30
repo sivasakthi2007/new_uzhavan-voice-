@@ -2,7 +2,7 @@
 from datetime import datetime, timezone
 from typing import Optional
 
-from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, String, Text
+from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, String, Text, Uuid
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.session import Base
@@ -16,6 +16,11 @@ class User(Base):
     __tablename__ = "users"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    supabase_uid: Mapped[Optional[str]] = mapped_column(
+        Uuid(as_uuid=False).with_variant(String(64), "sqlite"),
+        unique=True,
+        nullable=True,
+    )
     username: Mapped[str] = mapped_column(String(120), unique=True, nullable=False)
     email: Mapped[Optional[str]] = mapped_column(String(200), unique=True, nullable=True)
     phone: Mapped[Optional[str]] = mapped_column(String(30), unique=True, nullable=True)
@@ -45,10 +50,10 @@ class Farmer(Base):
     user_id: Mapped[Optional[int]] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     full_name: Mapped[str] = mapped_column(String(180), nullable=False)
     tamil_name: Mapped[Optional[str]] = mapped_column(String(180), nullable=True)
-    phone: Mapped[str] = mapped_column(String(30), unique=True, nullable=False)
-    village: Mapped[str] = mapped_column(String(150), nullable=False)
+    phone: Mapped[Optional[str]] = mapped_column(String(30), unique=True, nullable=True)
+    village: Mapped[Optional[str]] = mapped_column(String(150), nullable=True)
     taluk: Mapped[Optional[str]] = mapped_column(String(150), nullable=True)
-    district: Mapped[str] = mapped_column(String(150), nullable=False)
+    district: Mapped[Optional[str]] = mapped_column(String(150), nullable=True)
     state: Mapped[str] = mapped_column(String(100), default="Tamil Nadu", nullable=False)
     preferred_language: Mapped[str] = mapped_column(String(10), default="ta", nullable=False)
     fpo_member_code: Mapped[Optional[str]] = mapped_column(String(50), unique=True, nullable=True)

@@ -1,9 +1,11 @@
 """Repository layer abstracting SQLAlchemy queries so PostgreSQL/Supabase can replace SQLite cleanly."""
 import json
+import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
-from sqlalchemy import func, or_
+from sqlalchemy import func, or_, text
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.models.entities import (
@@ -44,6 +46,11 @@ def _record_sync(db: Session, entity_type: str, entity_id: int, operation: str, 
     db.add(sync_rec)
 
 
+def generate_farmer_code() -> str:
+    """Generate a collision-resistant FRM-{UUID4} code fitting VARCHAR(40)."""
+    return f"FRM-{uuid.uuid4().hex.upper()}"
+
+
 class FarmerRepository:
     def __init__(self, db: Session):
         self.db = db
@@ -80,19 +87,70 @@ class FarmerRepository:
     def get_by_phone(self, phone: str) -> Optional[Farmer]:
         return self.db.query(Farmer).filter(Farmer.phone == phone).first()
 
-    def create(self, farmer: Farmer) -> Farmer:
-        self.db.add(farmer)
-        self.db.flush()
-        _record_sync(
-            self.db,
-            "farmer",
-            farmer.id,
-            "create",
-            {"full_name": farmer.full_name, "village": farmer.village, "district": farmer.district},
-        )
-        self.db.commit()
-        self.db.refresh(farmer)
-        return farmer
+    def create(self, farmer: Farmer, *, commit: bool = True, record_sync: bool = True) -> Farmer:
+        dialect_name = self.db.bind.dialect.name if self.db.bind is not None else ""
+        if dialect_name == "postgresql":
+            insert_sql = text(
+                """
+                INSERT INTO public.farmers (
+                    user_id, farmer_code, full_name, tamil_name, phone,
+                    village, taluk, district, state, preferred_language,
+                    fpo_member_code, assigned_fpo_officer_id, is_active, is_demo
+                ) VALUES (
+                    :user_id, :farmer_code, :full_name, :tamil_name, :phone,
+                    :village, :taluk, :district, :state, :preferred_language,
+                    :fpo_member_code, :assigned_fpo_officer_id, :is_active, :is_demo
+                )
+                RETURNING id
+                """
+            )
+            new_id = None
+            for attempt in range(3):
+                params = {
+                    "user_id": farmer.user_id,
+                    "farmer_code": generate_farmer_code(),
+                    "full_name": farmer.full_name,
+                    "tamil_name": farmer.tamil_name,
+                    "phone": farmer.phone,
+                    "village": farmer.village,
+                    "taluk": farmer.taluk,
+                    "district": farmer.district,
+                    "state": farmer.state or "Tamil Nadu",
+                    "preferred_language": farmer.preferred_language or "ta",
+                    "fpo_member_code": farmer.fpo_member_code,
+                    "assigned_fpo_officer_id": farmer.assigned_fpo_officer_id,
+                    "is_active": True if farmer.is_active is None else farmer.is_active,
+                    "is_demo": False if farmer.is_demo is None else farmer.is_demo,
+                }
+                try:
+                    with self.db.begin_nested():
+                        new_id = self.db.execute(insert_sql, params).scalar_one()
+                    break
+                except IntegrityError as exc:
+                    err_msg = str(getattr(exc, "orig", exc)).lower()
+                    if "farmer_code" in err_msg and attempt < 2:
+                        continue
+                    raise
+            created = self.get(new_id)
+            if created is None:
+                raise RuntimeError("Failed to load newly created Farmer record")
+        else:
+            self.db.add(farmer)
+            self.db.flush()
+            created = farmer
+
+        if record_sync:
+            _record_sync(
+                self.db,
+                "farmer",
+                created.id,
+                "create",
+                {"full_name": created.full_name, "village": created.village, "district": created.district},
+            )
+        if commit:
+            self.db.commit()
+            self.db.refresh(created)
+        return created
 
     def update(self, farmer: Farmer, updates: Dict[str, Any]) -> Farmer:
         for k, v in updates.items():

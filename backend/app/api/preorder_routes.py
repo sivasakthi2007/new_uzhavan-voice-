@@ -50,18 +50,26 @@ def _atomic_adjust_listing_reservation(db: Session, listing_id: int, delta_kg: f
     """
     Atomically reserve (+delta_kg) or release (-delta_kg) quantity on a harvest listing.
     Prevents concurrent overbooking via conditional SQL update checking remaining_quantity_kg >= delta.
+    Uses PostgreSQL-compatible GREATEST/LEAST and numeric casts when connected to PostgreSQL.
     """
+    dialect_name = db.bind.dialect.name if db.bind is not None else "sqlite"
+    is_postgres = dialect_name == "postgresql"
+
     if delta_kg > 0:
-        res = db.execute(
-            text(
-                "UPDATE harvest_listings "
-                "SET booked_quantity_kg = ROUND(booked_quantity_kg + :delta, 2), "
-                "    remaining_quantity_kg = ROUND(remaining_quantity_kg - :delta, 2) "
-                "WHERE id = :lid AND remaining_quantity_kg >= :delta "
-                "  AND listing_status NOT IN ('closed', 'cancelled')"
-            ),
-            {"delta": round(delta_kg, 2), "lid": listing_id},
+        update_sql = (
+            "UPDATE harvest_listings "
+            "SET booked_quantity_kg = ROUND((booked_quantity_kg + :delta)::numeric, 2), "
+            "    remaining_quantity_kg = ROUND((remaining_quantity_kg - :delta)::numeric, 2) "
+            "WHERE id = :lid AND remaining_quantity_kg >= :delta "
+            "  AND listing_status NOT IN ('closed', 'cancelled')"
+            if is_postgres
+            else "UPDATE harvest_listings "
+            "SET booked_quantity_kg = ROUND(booked_quantity_kg + :delta, 2), "
+            "    remaining_quantity_kg = ROUND(remaining_quantity_kg - :delta, 2) "
+            "WHERE id = :lid AND remaining_quantity_kg >= :delta "
+            "  AND listing_status NOT IN ('closed', 'cancelled')"
         )
+        res = db.execute(text(update_sql), {"delta": round(delta_kg, 2), "lid": listing_id})
         if res.rowcount != 1:
             listing = db.query(HarvestListing).filter(HarvestListing.id == listing_id).first()
             rem = listing.remaining_quantity_kg if listing else 0.0
@@ -71,15 +79,18 @@ def _atomic_adjust_listing_reservation(db: Session, listing_id: int, delta_kg: f
             )
     elif delta_kg < 0:
         release = round(abs(delta_kg), 2)
-        db.execute(
-            text(
-                "UPDATE harvest_listings "
-                "SET booked_quantity_kg = MAX(0, ROUND(booked_quantity_kg - :rel, 2)), "
-                "    remaining_quantity_kg = MIN(total_available_kg, ROUND(remaining_quantity_kg + :rel, 2)) "
-                "WHERE id = :lid"
-            ),
-            {"rel": release, "lid": listing_id},
+        release_sql = (
+            "UPDATE harvest_listings "
+            "SET booked_quantity_kg = GREATEST(0, ROUND((booked_quantity_kg - :rel)::numeric, 2)), "
+            "    remaining_quantity_kg = LEAST(total_available_kg, ROUND((remaining_quantity_kg + :rel)::numeric, 2)) "
+            "WHERE id = :lid"
+            if is_postgres
+            else "UPDATE harvest_listings "
+            "SET booked_quantity_kg = MAX(0, ROUND(booked_quantity_kg - :rel, 2)), "
+            "    remaining_quantity_kg = MIN(total_available_kg, ROUND(remaining_quantity_kg + :rel, 2)) "
+            "WHERE id = :lid"
         )
+        db.execute(text(release_sql), {"rel": release, "lid": listing_id})
     db.flush()
     listing = db.query(HarvestListing).filter(HarvestListing.id == listing_id).first()
     if not listing:

@@ -1,0 +1,27 @@
+# Exclude VCS, local environments, secrets, and build caches
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+
+# Python virtualenvs & caches
+backend/.venv
+backend/**/__pycache__
+backend/**/.pytest_cache
+*.pyc
+*.pyo
+
+# Local SQLite databases (keep Kural AI JSON dataset)
+backend/data/*.db
+backend/data/*.db-*
+!backend/data/kural_ai_domain_dataset.json
+
+# Node & build artifacts
+frontend/node_modules
+frontend/dist
+
+# Documentation & SQL migration history (not needed in runtime images)
+docs
+supabase
+*.md

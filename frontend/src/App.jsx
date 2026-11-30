@@ -43,6 +43,9 @@ function RequireRole({ allowedRoles, children }) {
     );
   }
   if (!user) return <Navigate to="/" replace />;
+  if (user.role === 'farmer' && !user.farmer_id) {
+    return <Navigate to="/" replace />;
+  }
   if (!allowedRoles.includes(user.role)) {
     const fallback =
       user.role === 'farmer'

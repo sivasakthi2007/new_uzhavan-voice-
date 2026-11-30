@@ -19,6 +19,12 @@ from app.core.security import (
 from app.database.session import get_db
 from app.models.entities import Crop, Farm, FarmResource, Farmer, HarvestRecord, User
 from app.repositories.core_repos import FarmCropRepository, FarmerRepository
+from app.services.nearby_crops_service import (
+    get_farmer_nearby_sharing,
+    get_nearby_crop_detail,
+    list_nearby_crops,
+    update_farmer_nearby_sharing,
+)
 from app.schemas.domain import (
     CropCreate,
     CropOut,
@@ -34,6 +40,10 @@ from app.schemas.domain import (
     FarmerUpdate,
     HarvestRecordCreate,
     HarvestRecordOut,
+    NearbyCropOut,
+    NearbyCropsListOut,
+    NearbySharingOut,
+    NearbySharingUpdate,
 )
 
 
@@ -68,6 +78,11 @@ def create_farmer(
     settings = get_settings()
     if current_user is None and not settings.DEMO_AUTH_ENABLED:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Authentication required")
+    if current_user and current_user.role not in ("farmer", "fpo_staff", "admin"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only farmers or authorized FPO staff/admin can register a farmer profile",
+        )
     if current_user and current_user.role == "farmer":
         existing_own = get_farmer_for_user(db, current_user)
         if existing_own:
@@ -77,27 +92,43 @@ def create_farmer(
     if repo.get_by_phone(payload.phone):
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Phone number already registered")
 
-    # Create linked user account
-    raw_password = payload.password or secrets.token_urlsafe(12)
-    username = f"farmer_{payload.phone}"
-    if db.query(User).filter(User.username == username).first():
-        username = f"farmer_{payload.phone}_{secrets.token_hex(2)}"
+    # Link to existing authenticated farmer user (e.g. post-email-confirmation onboarding)
+    # instead of creating a duplicate User row.
+    if current_user and current_user.role == "farmer":
+        target_user_id = current_user.id
+        username = current_user.username
+        issued_token = None
+    else:
+        raw_password = payload.password or secrets.token_urlsafe(12)
+        username = f"farmer_{payload.phone}"
+        if db.query(User).filter(User.username == username).first():
+            username = f"farmer_{payload.phone}_{secrets.token_hex(2)}"
 
-    user = User(
-        username=username,
-        phone=payload.phone,
-        password_hash=hash_password(raw_password),
-        role="farmer",
-        full_name=payload.full_name,
-        preferred_language=payload.preferred_language,
-        is_demo=False,
-    )
-    db.add(user)
-    db.flush()
+        user = User(
+            username=username,
+            phone=payload.phone,
+            password_hash=hash_password(raw_password),
+            role="farmer",
+            full_name=payload.full_name,
+            preferred_language=payload.preferred_language,
+            is_demo=False,
+        )
+        db.add(user)
+        db.flush()
+        target_user_id = user.id
+        issued_token = (
+            create_access_token(
+                user_id=user.id,
+                role="farmer",
+                is_demo_session=(current_user is None),
+            )
+            if current_user is None
+            else None
+        )
 
     member_code = f"FPO-{payload.district[:3].upper()}-{secrets.randbelow(900) + 100}"
     farmer = Farmer(
-        user_id=user.id,
+        user_id=target_user_id,
         full_name=payload.full_name,
         tamil_name=payload.tamil_name,
         phone=payload.phone,
@@ -109,16 +140,11 @@ def create_farmer(
         fpo_member_code=member_code,
         is_demo=False,
     )
-    created = repo.create(farmer)
+    created = FarmerRepository(db).create(farmer)
 
-    access_token = create_access_token(
-        user_id=user.id,
-        role="farmer",
-        is_demo_session=(current_user is None),
-    )
     return {
         "farmer": FarmerOut.model_validate(created, from_attributes=True),
-        "access_token": access_token if current_user is None else None,
+        "access_token": issued_token,
         "username": username,
     }
 
@@ -403,3 +429,77 @@ def create_harvest_record(
     db.commit()
     db.refresh(rec)
     return rec
+
+
+@router.get("/nearby-crops", response_model=NearbyCropsListOut)
+def get_nearby_crops(
+    lat: Optional[float] = Query(default=None, ge=-90.0, le=90.0),
+    lng: Optional[float] = Query(default=None, ge=-180.0, le=180.0),
+    village: Optional[str] = Query(default=None, max_length=150),
+    district: Optional[str] = Query(default=None, max_length=150),
+    crop_name: Optional[str] = Query(default=None, max_length=120),
+    max_distance_km: float = Query(default=50.0, ge=1.0, le=500.0),
+    limit: int = Query(default=12, ge=1, le=50),
+    offset: int = Query(default=0, ge=0),
+    current_user: User = Depends(require_roles("farmer", "fpo_staff", "admin")),
+    db: Session = Depends(get_db),
+):
+    """List active crops shared by explicitly opted-in nearby farmers."""
+    own = get_farmer_for_user(db, current_user) if current_user.role == "farmer" else None
+    return list_nearby_crops(
+        db,
+        viewer_farmer_id=own.id if own else None,
+        viewer_lat=lat,
+        viewer_lng=lng,
+        village=village,
+        district=district,
+        crop_name=crop_name,
+        max_distance_km=max_distance_km,
+        limit=limit,
+        offset=offset,
+    )
+
+
+@router.get("/nearby-crops/{crop_id}", response_model=NearbyCropOut)
+def get_nearby_crop_details(
+    crop_id: int,
+    lat: Optional[float] = Query(default=None, ge=-90.0, le=90.0),
+    lng: Optional[float] = Query(default=None, ge=-180.0, le=180.0),
+    _current_user: User = Depends(require_roles("farmer", "fpo_staff", "admin")),
+    db: Session = Depends(get_db),
+):
+    """Return permitted public details for a single opted-in crop."""
+    detail = get_nearby_crop_detail(db, crop_id, viewer_lat=lat, viewer_lng=lng)
+    if not detail:
+        raise HTTPException(status_code=404, detail="Nearby crop not found or sharing not enabled")
+    return detail
+
+
+@router.get("/farmers/{farmer_id}/nearby-sharing", response_model=NearbySharingOut)
+def read_farmer_nearby_sharing(
+    farmer_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    verify_farmer_access(db, current_user, farmer_id)
+    return get_farmer_nearby_sharing(db, farmer_id)
+
+
+@router.put("/farmers/{farmer_id}/nearby-sharing", response_model=NearbySharingOut)
+def save_farmer_nearby_sharing(
+    farmer_id: int,
+    payload: NearbySharingUpdate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    verify_farmer_access(db, current_user, farmer_id)
+    try:
+        return update_farmer_nearby_sharing(
+            db,
+            farmer_id,
+            share_cultivation_nearby=payload.share_cultivation_nearby,
+            share_area_nearby=payload.share_area_nearby,
+            nearby_locality_label=payload.nearby_locality_label,
+        )
+    except RuntimeError as exc:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)) from exc

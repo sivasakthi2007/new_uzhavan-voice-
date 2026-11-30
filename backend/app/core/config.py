@@ -28,6 +28,12 @@ class Settings(BaseSettings):
     # Database (SQLite default; PostgreSQL/Supabase ready via DATABASE_URL)
     DATABASE_URL: str = f"sqlite:///{(BACKEND_DIR / 'data' / 'uzhavan360.db').as_posix()}"
 
+    # Supabase Project Integration (loaded from environment variables)
+    SUPABASE_URL: str = ""
+    SUPABASE_PUBLISHABLE_KEY: str = ""
+    SUPABASE_SECRET_KEY: str = ""
+    SUPABASE_AUTH_ENABLED: bool = False
+
     # Core NLP Engine (Qwen/Qwen3-8B via OpenAI-compatible API)
     NLP_PROVIDER: str = "demo_rule_fallback"
     NLP_BASE_URL: str = ""
@@ -123,6 +129,16 @@ class Settings(BaseSettings):
             self.SMS_PROVIDER.lower() not in {"", "simulator_local", "none", "unconfigured"}
             and bool(self.SMS_API_KEY.strip())
         )
+
+    @property
+    def is_supabase_configured(self) -> bool:
+        return bool(self.SUPABASE_URL.strip()) and bool(
+            self.SUPABASE_SECRET_KEY.strip() or self.SUPABASE_PUBLISHABLE_KEY.strip()
+        )
+
+    @property
+    def is_postgres_configured(self) -> bool:
+        return self.DATABASE_URL.strip().lower().startswith(("postgresql://", "postgresql+psycopg://"))
 
 
 @lru_cache()

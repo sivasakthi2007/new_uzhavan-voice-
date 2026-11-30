@@ -32,7 +32,7 @@ class UserOut(BaseModel):
 class AuthResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
-    auth_mode: Literal["password_auth", "demo_role_selector"]
+    auth_mode: Literal["password_auth", "demo_role_selector", "supabase_auth"]
     user: UserOut
 
 
@@ -953,4 +953,40 @@ class SmsDeliveryWebhookRequest(BaseModel):
     delivery_status: Literal["queued_with_provider", "sent", "delivered", "failed"]
     error_message: Optional[str] = None
     provider_event_id: Optional[str] = None
+
+
+class NearbyCropOut(BaseModel):
+    crop_id: int
+    crop_name: str
+    crop_name_ta: Optional[str] = None
+    variety: Optional[str] = None
+    crop_stage: Optional[str] = None
+    expected_harvest_date: Optional[str] = None
+    status: str
+    locality: str
+    district: str
+    distance_km: Optional[float] = None
+    approximate_area_acres: Optional[float] = None
+    farmer_display_name: str
+
+
+class NearbyCropsListOut(BaseModel):
+    items: List[NearbyCropOut]
+    total: int
+    limit: int
+    offset: int
+    sharing_schema_ready: bool = True
+
+
+class NearbySharingOut(BaseModel):
+    share_cultivation_nearby: bool = False
+    share_area_nearby: bool = False
+    nearby_locality_label: Optional[str] = None
+    sharing_schema_ready: bool = True
+
+
+class NearbySharingUpdate(BaseModel):
+    share_cultivation_nearby: bool
+    share_area_nearby: bool = False
+    nearby_locality_label: Optional[str] = Field(default=None, max_length=150)
 

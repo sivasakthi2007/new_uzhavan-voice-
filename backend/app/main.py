@@ -127,13 +127,23 @@ def health_check():
         "app": settings.APP_NAME,
         "version": settings.APP_VERSION,
         "database": "connected" if db_ok else "disconnected",
-        "database_dialect": "sqlite" if settings.DATABASE_URL.startswith("sqlite") else "external_sql",
+        "database_dialect": "sqlite" if settings.DATABASE_URL.startswith("sqlite") else "postgresql" if settings.is_postgres_configured else "external_sql",
+        "supabase_configured": settings.is_supabase_configured,
+        "supabase_auth_enabled": settings.SUPABASE_AUTH_ENABLED,
         "nlp_provider": settings.NLP_PROVIDER,
         "nlp_model": settings.NLP_MODEL,
         "live_nlp_configured": settings.is_live_nlp_configured,
         "asr_provider": settings.ASR_PROVIDER,
         "tts_provider": settings.TTS_PROVIDER,
     }
+
+
+@app.get("/api/supabase/status")
+async def supabase_status():
+    """Report live Supabase project reachability and whether schema tables are applied."""
+    from app.core.supabase_client import check_supabase_schema_status
+
+    return await check_supabase_schema_status()
 
 
 app.include_router(auth_routes.router)

@@ -1,25 +1,46 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Sprout, Mic, Building2, UserPlus, LogIn, Languages } from 'lucide-react';
+import { Sprout, Mic, Building2, UserPlus, LogIn, Languages, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api';
 import BrandLogo from '../../components/common/BrandLogo';
 import ProviderBanner from '../../components/common/ProviderBanner';
 
 export default function WelcomePage() {
-  const { user, lang, setLang, systemHealth, demoLogin, passwordLogin, registerFarmer } = useAuth();
+  const {
+    user,
+    lang,
+    setLang,
+    systemHealth,
+    supabaseConfig,
+    demoLogin,
+    passwordLogin,
+    supabaseLogin,
+    supabaseSignUp,
+    supabaseClaim,
+    completeFarmerProfile,
+    registerFarmer,
+    logout,
+  } = useAuth();
   const navigate = useNavigate();
 
-  const [demoAccounts, setDemoAccounts] = useState({ demo_auth_enabled: true, farmers: [], staff: [] });
+  const [demoAccounts, setDemoAccounts] = useState({ demo_auth_enabled: false, farmers: [], staff: [] });
   const [selectedFarmerId, setSelectedFarmerId] = useState('');
-  const [mode, setMode] = useState('demo');
+  const [mode, setMode] = useState('login');
+  const [useLegacyLogin, setUseLegacyLogin] = useState(false);
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
 
+  const [pendingClaimToken, setPendingClaimToken] = useState('');
+  const [claimForm, setClaimForm] = useState({ username: '', password: '' });
+
+  const [supabaseLoginForm, setSupabaseLoginForm] = useState({ email: '', password: '' });
   const [loginForm, setLoginForm] = useState({ username: '', password: '' });
   const [regForm, setRegForm] = useState({
     full_name: '',
     tamil_name: '',
+    email: '',
     phone: '',
     village: '',
     taluk: '',
@@ -28,44 +49,104 @@ export default function WelcomePage() {
     password: '',
   });
 
+  const supabaseReady = Boolean(
+    supabaseConfig?.supabase_auth_enabled &&
+      supabaseConfig?.supabase_configured &&
+      supabaseConfig?.publishable_key_configured
+  );
+
+  const routeForRole = (role) =>
+    role === 'farmer'
+      ? '/farmer/home'
+      : role === 'transporter'
+      ? '/transporter/jobs'
+      : role === 'buyer'
+      ? '/buyer/portal'
+      : '/fpo/overview';
+
+  const needsFarmerProfile = Boolean(user && user.role === 'farmer' && !user.farmer_id);
+
   useEffect(() => {
-    if (user) {
-      const dest =
-        user.role === 'farmer'
-          ? '/farmer/home'
-          : user.role === 'transporter'
-          ? '/transporter/jobs'
-          : user.role === 'buyer'
-          ? '/buyer/portal'
-          : '/fpo/overview';
-      navigate(dest, { replace: true });
+    if (user && !needsFarmerProfile) {
+      navigate(routeForRole(user.role), { replace: true });
     }
-  }, [user, navigate]);
+  }, [user, needsFarmerProfile, navigate]);
+
+  const handleCompleteFarmerProfile = async (e) => {
+    e.preventDefault();
+    setError('');
+    setNotice('');
+    setBusy(true);
+    try {
+      await completeFarmerProfile({
+        full_name: regForm.full_name || user?.full_name || '',
+        tamil_name: regForm.tamil_name || undefined,
+        phone: regForm.phone,
+        village: regForm.village,
+        taluk: regForm.taluk || undefined,
+        district: regForm.district,
+        preferred_language: regForm.preferred_language,
+      });
+      navigate('/farmer/home');
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
 
   useEffect(() => {
     api
       .getDemoAccounts()
       .then((data) => {
-        setDemoAccounts(data);
-        if (data.farmers?.length) setSelectedFarmerId(String(data.farmers[0].farmer_id));
+        setDemoAccounts(data || { demo_auth_enabled: false, farmers: [], staff: [] });
+        if (data?.farmers?.length) setSelectedFarmerId(String(data.farmers[0].farmer_id));
       })
       .catch(() => {});
   }, []);
 
   const handleDemo = async (role) => {
     setError('');
+    setNotice('');
     setBusy(true);
     try {
       const loggedUser = await demoLogin(role, role === 'farmer' && selectedFarmerId ? Number(selectedFarmerId) : null);
-      const dest =
-        loggedUser.role === 'farmer'
-          ? '/farmer/home'
-          : loggedUser.role === 'transporter'
-          ? '/transporter/jobs'
-          : loggedUser.role === 'buyer'
-          ? '/buyer/portal'
-          : '/fpo/overview';
-      navigate(dest);
+      navigate(routeForRole(loggedUser.role));
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleSupabaseLogin = async (e) => {
+    e.preventDefault();
+    setError('');
+    setNotice('');
+    setPendingClaimToken('');
+    setBusy(true);
+    try {
+      const loggedUser = await supabaseLogin(supabaseLoginForm.email, supabaseLoginForm.password);
+      navigate(routeForRole(loggedUser.role));
+    } catch (err) {
+      if (err?.status === 409 && err?.supabaseAccessToken) {
+        setPendingClaimToken(err.supabaseAccessToken);
+      }
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleClaimAccount = async (e) => {
+    e.preventDefault();
+    setError('');
+    setNotice('');
+    setBusy(true);
+    try {
+      const loggedUser = await supabaseClaim(pendingClaimToken, claimForm.username, claimForm.password);
+      setPendingClaimToken('');
+      navigate(routeForRole(loggedUser.role));
     } catch (err) {
       setError(err.message);
     } finally {
@@ -76,18 +157,11 @@ export default function WelcomePage() {
   const handlePasswordLogin = async (e) => {
     e.preventDefault();
     setError('');
+    setNotice('');
     setBusy(true);
     try {
       const loggedUser = await passwordLogin(loginForm.username, loginForm.password);
-      const dest =
-        loggedUser.role === 'farmer'
-          ? '/farmer/home'
-          : loggedUser.role === 'transporter'
-          ? '/transporter/jobs'
-          : loggedUser.role === 'buyer'
-          ? '/buyer/portal'
-          : '/fpo/overview';
-      navigate(dest);
+      navigate(routeForRole(loggedUser.role));
     } catch (err) {
       setError(err.message);
     } finally {
@@ -98,8 +172,34 @@ export default function WelcomePage() {
   const handleRegisterFarmer = async (e) => {
     e.preventDefault();
     setError('');
+    setNotice('');
     setBusy(true);
     try {
+      if (supabaseReady) {
+        const result = await supabaseSignUp({
+          email: regForm.email,
+          password: regForm.password,
+          fullName: regForm.full_name,
+          phone: regForm.phone,
+          village: regForm.village,
+          district: regForm.district,
+          preferredLanguage: regForm.preferred_language,
+        });
+        if (result.requiresEmailConfirmation) {
+          setNotice(
+            lang === 'ta'
+              ? `உறுதிப்படுத்தல் மின்னஞ்சல் ${result.email} முகவரிக்கு அனுப்பப்பட்டுள்ளது. உறுதிப்படுத்திய பிறகு உள்நுழையவும்.`
+              : `Confirmation email sent to ${result.email}. Please confirm your email, then sign in.`
+          );
+          setSupabaseLoginForm({ email: result.email, password: '' });
+          setMode('login');
+          setUseLegacyLogin(false);
+          return;
+        }
+        navigate('/farmer/home');
+        return;
+      }
+
       await registerFarmer({
         ...regForm,
         password: regForm.password || undefined,
@@ -166,32 +266,121 @@ export default function WelcomePage() {
         </div>
 
         <div className="card space-y-5">
+          {needsFarmerProfile ? (
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-uzhavan-border pb-3">
+                <div>
+                  <h2 className="text-base font-semibold text-uzhavan-text">
+                    {lang === 'ta' ? 'விவசாயி சுயவிவரத்தை நிறைவு செய்யவும்' : 'Complete Your Farmer Profile'}
+                  </h2>
+                  <p className="text-xs text-uzhavan-muted-strong">
+                    {lang === 'ta'
+                      ? 'உங்கள் கணக்கு உறுதிப்படுத்தப்பட்டது. தொடர உங்கள் பண்ணை விவரங்களை உள்ளிடவும்.'
+                      : 'Your account is confirmed. Please enter your mobile number, village, and district to continue.'}
+                  </p>
+                </div>
+                <button type="button" onClick={logout} className="btn-secondary text-xs py-1.5">
+                  {lang === 'ta' ? 'வெளியேறு' : 'Sign Out'}
+                </button>
+              </div>
+              {error && (
+                <div className="rounded-lg bg-uzhavan-danger-soft p-3 text-sm text-uzhavan-danger-text">
+                  {error}
+                </div>
+              )}
+              <form onSubmit={handleCompleteFarmerProfile} className="grid gap-3.5 sm:grid-cols-2">
+                <div>
+                  <label className="block text-xs font-medium text-uzhavan-muted-strong mb-1">Full Name *</label>
+                  <input
+                    required
+                    className="input-field"
+                    value={regForm.full_name || user?.full_name || ''}
+                    onChange={(e) => setRegForm({ ...regForm, full_name: e.target.value })}
+                    placeholder="e.g., Arumugam Pillai"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-uzhavan-muted-strong mb-1">Mobile Number *</label>
+                  <input
+                    required
+                    className="input-field"
+                    value={regForm.phone}
+                    onChange={(e) => setRegForm({ ...regForm, phone: e.target.value })}
+                    placeholder="e.g., 9842012345"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-uzhavan-muted-strong mb-1">Village *</label>
+                  <input
+                    required
+                    className="input-field"
+                    value={regForm.village}
+                    onChange={(e) => setRegForm({ ...regForm, village: e.target.value })}
+                    placeholder="e.g., Pattukkottai"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-uzhavan-muted-strong mb-1">District *</label>
+                  <input
+                    required
+                    className="input-field"
+                    value={regForm.district}
+                    onChange={(e) => setRegForm({ ...regForm, district: e.target.value })}
+                    placeholder="e.g., Thanjavur"
+                  />
+                </div>
+                <div className="sm:col-span-2 pt-1">
+                  <button type="submit" disabled={busy} className="btn-primary w-full sm:w-auto">
+                    {busy ? 'Saving Profile...' : 'Complete Farmer Profile'}
+                  </button>
+                </div>
+              </form>
+            </div>
+          ) : (
+            <>
           <div className="flex flex-wrap gap-2 border-b border-uzhavan-border pb-3">
             <button
               type="button"
-              onClick={() => setMode('demo')}
-              className={mode === 'demo' ? 'btn-primary' : 'btn-secondary'}
-            >
-              <Sprout className="h-4 w-4" />
-              <span>{lang === 'ta' ? 'டெமோ அணுகல்' : 'Demo Access'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setMode('register')}
-              className={mode === 'register' ? 'btn-primary' : 'btn-secondary'}
-            >
-              <UserPlus className="h-4 w-4" />
-              <span>{lang === 'ta' ? 'புதிய விவசாயி பதிவு' : 'Create Farmer Profile'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setMode('login')}
+              onClick={() => {
+                setMode('login');
+                setError('');
+              }}
               className={mode === 'login' ? 'btn-primary' : 'btn-secondary'}
             >
               <LogIn className="h-4 w-4" />
               <span>{lang === 'ta' ? 'கணக்கு உள்நுழைவு' : 'Account Login'}</span>
             </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMode('register');
+                setError('');
+              }}
+              className={mode === 'register' ? 'btn-primary' : 'btn-secondary'}
+            >
+              <UserPlus className="h-4 w-4" />
+              <span>{lang === 'ta' ? 'புதிய விவசாயி பதிவு' : 'Farmer Sign Up'}</span>
+            </button>
+            {demoAccounts.demo_auth_enabled && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('demo');
+                  setError('');
+                }}
+                className={mode === 'demo' ? 'btn-primary' : 'btn-secondary'}
+              >
+                <Sprout className="h-4 w-4" />
+                <span>{lang === 'ta' ? 'டெமோ அணுகல்' : 'Demo Access'}</span>
+              </button>
+            )}
           </div>
+
+          {notice && (
+            <div className="rounded-lg bg-uzhavan-primary-container p-3 text-sm text-uzhavan-primary">
+              {notice}
+            </div>
+          )}
 
           {error && (
             <div className="rounded-lg bg-uzhavan-danger-soft p-3 text-sm text-uzhavan-danger-text">
@@ -199,7 +388,7 @@ export default function WelcomePage() {
             </div>
           )}
 
-          {mode === 'demo' && (
+          {demoAccounts.demo_auth_enabled && mode === 'demo' && (
             <div className="space-y-4">
               <p className="text-xs text-uzhavan-muted">
                 Local evaluation role selector (separated from production password authentication).
@@ -310,6 +499,33 @@ export default function WelcomePage() {
 
           {mode === 'register' && (
             <form onSubmit={handleRegisterFarmer} className="grid gap-3.5 sm:grid-cols-2">
+              {supabaseReady && (
+                <>
+                  <div>
+                    <label className="block text-xs font-medium text-uzhavan-muted-strong mb-1">Email *</label>
+                    <input
+                      required
+                      type="email"
+                      className="input-field"
+                      value={regForm.email}
+                      onChange={(e) => setRegForm({ ...regForm, email: e.target.value })}
+                      placeholder="farmer@example.com"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-uzhavan-muted-strong mb-1">Password *</label>
+                    <input
+                      required
+                      minLength={6}
+                      type="password"
+                      className="input-field"
+                      value={regForm.password}
+                      onChange={(e) => setRegForm({ ...regForm, password: e.target.value })}
+                      placeholder="Minimum 6 characters"
+                    />
+                  </div>
+                </>
+              )}
               <div>
                 <label className="block text-xs font-medium text-uzhavan-muted-strong mb-1">Full Name *</label>
                 <input
@@ -379,51 +595,135 @@ export default function WelcomePage() {
                   <option value="en">English</option>
                 </select>
               </div>
-              <div>
-                <label className="block text-xs font-medium text-uzhavan-muted-strong mb-1">Optional Password</label>
-                <input
-                  type="password"
-                  className="input-field"
-                  value={regForm.password}
-                  onChange={(e) => setRegForm({ ...regForm, password: e.target.value })}
-                  placeholder="Optional for future login"
-                />
-              </div>
+              {!supabaseReady && (
+                <div>
+                  <label className="block text-xs font-medium text-uzhavan-muted-strong mb-1">Optional Password</label>
+                  <input
+                    type="password"
+                    className="input-field"
+                    value={regForm.password}
+                    onChange={(e) => setRegForm({ ...regForm, password: e.target.value })}
+                    placeholder="Optional for future login"
+                  />
+                </div>
+              )}
               <div className="sm:col-span-2 pt-1">
                 <button type="submit" disabled={busy} className="btn-primary w-full sm:w-auto">
-                  {busy ? 'Creating Profile...' : 'Save Farmer Profile & Continue'}
+                  {busy
+                    ? 'Creating Farmer Account...'
+                    : supabaseReady
+                    ? 'Sign Up as Farmer'
+                    : 'Save Farmer Profile & Continue'}
                 </button>
               </div>
             </form>
           )}
 
           {mode === 'login' && (
-            <form onSubmit={handlePasswordLogin} className="grid gap-3.5 max-w-md">
-              <div>
-                <label className="block text-xs font-medium text-uzhavan-muted-strong mb-1">Username or Phone</label>
-                <input
-                  required
-                  className="input-field"
-                  value={loginForm.username}
-                  onChange={(e) => setLoginForm({ ...loginForm, username: e.target.value })}
-                  placeholder="e.g., farmer_murugan or fpo_coordinator"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-uzhavan-muted-strong mb-1">Password</label>
-                <input
-                  required
-                  type="password"
-                  className="input-field"
-                  value={loginForm.password}
-                  onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })}
-                  placeholder="Demo password: demo1234"
-                />
-              </div>
-              <button type="submit" disabled={busy} className="btn-primary">
-                {busy ? 'Signing in...' : 'Sign In'}
-              </button>
-            </form>
+            <div className="space-y-4 max-w-md">
+              {supabaseReady && !useLegacyLogin ? (
+                <form onSubmit={handleSupabaseLogin} className="grid gap-3.5">
+                  <div>
+                    <label className="block text-xs font-medium text-uzhavan-muted-strong mb-1">Email</label>
+                    <input
+                      required
+                      type="email"
+                      className="input-field"
+                      value={supabaseLoginForm.email}
+                      onChange={(e) => setSupabaseLoginForm({ ...supabaseLoginForm, email: e.target.value })}
+                      placeholder="you@example.com"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-uzhavan-muted-strong mb-1">Password</label>
+                    <input
+                      required
+                      type="password"
+                      className="input-field"
+                      value={supabaseLoginForm.password}
+                      onChange={(e) => setSupabaseLoginForm({ ...supabaseLoginForm, password: e.target.value })}
+                      placeholder="Enter your password"
+                    />
+                  </div>
+                  <button type="submit" disabled={busy} className="btn-primary">
+                    {busy ? 'Signing in...' : 'Sign In with Email'}
+                  </button>
+                </form>
+              ) : (
+                <form onSubmit={handlePasswordLogin} className="grid gap-3.5">
+                  <div>
+                    <label className="block text-xs font-medium text-uzhavan-muted-strong mb-1">Username or Phone</label>
+                    <input
+                      required
+                      className="input-field"
+                      value={loginForm.username}
+                      onChange={(e) => setLoginForm({ ...loginForm, username: e.target.value })}
+                      placeholder="Enter username or mobile number"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-uzhavan-muted-strong mb-1">Password</label>
+                    <input
+                      required
+                      type="password"
+                      className="input-field"
+                      value={loginForm.password}
+                      onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })}
+                      placeholder="Enter your password"
+                    />
+                  </div>
+                  <button type="submit" disabled={busy} className="btn-primary">
+                    {busy ? 'Signing in...' : 'Sign In'}
+                  </button>
+                </form>
+              )}
+
+              {supabaseReady && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setUseLegacyLogin(!useLegacyLogin);
+                    setError('');
+                    setPendingClaimToken('');
+                  }}
+                  className="text-xs font-medium text-uzhavan-primary hover:underline"
+                >
+                  {useLegacyLogin ? 'Use Email Sign In (Supabase Auth)' : 'Sign in with local username instead'}
+                </button>
+              )}
+
+              {pendingClaimToken && (
+                <form onSubmit={handleClaimAccount} className="card-tonal space-y-3 border border-uzhavan-border">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-uzhavan-text">
+                    <ShieldCheck className="h-4 w-4 text-uzhavan-primary" />
+                    <span>Link Existing UZHAVAN360 Account</span>
+                  </div>
+                  <p className="text-xs text-uzhavan-muted-strong">
+                    Verify your existing username/phone and password to securely link this account.
+                  </p>
+                  <input
+                    required
+                    className="input-field bg-white"
+                    value={claimForm.username}
+                    onChange={(e) => setClaimForm({ ...claimForm, username: e.target.value })}
+                    placeholder="Existing username or phone"
+                  />
+                  <input
+                    required
+                    type="password"
+                    className="input-field bg-white"
+                    value={claimForm.password}
+                    onChange={(e) => setClaimForm({ ...claimForm, password: e.target.value })}
+                    placeholder="Existing account password"
+                  />
+                  <button type="submit" disabled={busy} className="btn-primary w-full">
+                    {busy ? 'Linking Account...' : 'Verify & Link Account'}
+                  </button>
+                </form>
+              )}
+            </div>
+          )}
+            </>
           )}
         </div>
 

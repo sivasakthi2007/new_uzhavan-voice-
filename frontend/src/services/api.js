@@ -321,4 +321,40 @@ export const api = {
     }),
   getJarvisTools: () => request('/jarvis/tools'),
   getJarvisVocabulary: () => request('/jarvis/vocabulary'),
+
+  // Supabase Auth & Schema Status
+  getSupabaseConfig: () => request('/auth/supabase/config'),
+  getSupabaseStatus: () => request('/supabase/status'),
+  exchangeSupabaseSession: (accessToken, preferredLanguage = 'ta') =>
+    request('/auth/supabase/exchange', {
+      method: 'POST',
+      body: JSON.stringify({ access_token: accessToken, preferred_language: preferredLanguage }),
+    }),
+  claimSupabaseAccount: (accessToken, username, password) =>
+    request('/auth/supabase/claim', {
+      method: 'POST',
+      body: JSON.stringify({ access_token: accessToken, username, password }),
+    }),
+
+  // Nearby Crops (Opt-In Cultivation Discovery)
+  getNearbyCrops: (params = {}) => {
+    const q = new URLSearchParams();
+    Object.entries(params).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && v !== '') q.set(k, String(v));
+    });
+    return request(`/nearby-crops${q.toString() ? `?${q.toString()}` : ''}`);
+  },
+  getNearbyCropDetail: (cropId, params = {}) => {
+    const q = new URLSearchParams();
+    Object.entries(params).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && v !== '') q.set(k, String(v));
+    });
+    return request(`/nearby-crops/${cropId}${q.toString() ? `?${q.toString()}` : ''}`);
+  },
+  getFarmerNearbySharing: (farmerId) => request(`/farmers/${farmerId}/nearby-sharing`),
+  updateFarmerNearbySharing: (farmerId, payload) =>
+    request(`/farmers/${farmerId}/nearby-sharing`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
 };
